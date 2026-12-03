@@ -1,0 +1,36 @@
+{
+  "name": "club-fair-qr-checkin",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "mkdir -p .next/standalone/.next && cp -R .next/static .next/standalone/.next/ && node .next/standalone/server.js",
+    "seed": "tsx scripts/seed.ts",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.ts\" package.json tsconfig.json next.config.mjs docker-compose.yml",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"scripts/**/*.ts\" package.json tsconfig.json next.config.mjs docker-compose.yml"
+  },
+  "dependencies": {
+    "@next/env": "^14.2.35",
+    "@phosphor-icons/react": "^2.1.10",
+    "bcryptjs": "^2.4.3",
+    "html5-qrcode": "^2.3.8",
+    "ioredis": "^5.4.1",
+    "jose": "^5.9.6",
+    "mongoose": "^8.7.1",
+    "next": "^14.2.15",
+    "qrcode": "^1.5.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^22.10.1",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "prettier": "^3.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
