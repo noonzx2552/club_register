@@ -3,20 +3,64 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/src/lib/db";
 import { Booth } from "@/src/models";
 import { setSession } from "@/src/lib/auth";
+import { startTiming } from "@/src/lib/timing";
+
 export async function POST(req: Request) {
-  const { username, password } = await req.json();
-  await connectDB();
-  const b = await Booth.findOne({ ownerUsername: username, isActive: true });
+  const timing = startTiming("booth-login");
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "invalid" }, { status: 400 });
+  }
+
   if (
-    !b ||
-    !b.ownerPasswordHash ||
-    !(await bcrypt.compare(password, b.ownerPasswordHash))
-  )
+    !body ||
+    typeof body !== "object" ||
+    !("username" in body) ||
+    !("password" in body) ||
+    typeof body.username !== "string" ||
+    typeof body.password !== "string" ||
+    !body.username.trim() ||
+    !body.password
+  ) {
+    return NextResponse.json(
+      { error: "กรุณากรอกชื่อผู้ใช้และรหัสผ่าน" },
+      { status: 400 },
+    );
+  }
+
+  const username = body.username.trim();
+  const password = body.password;
+  await connectDB();
+  timing.mark("db-connected");
+  const booth = (await Booth.findOne({
+    ownerUsername: username,
+    isActive: true,
+  })
+    .select("ownerUsername ownerPasswordHash")
+    .lean()) as {
+    _id: { toString(): string };
+    ownerUsername: string;
+    ownerPasswordHash?: string;
+  } | null;
+  timing.mark("user-loaded");
+
+  if (
+    !booth ||
+    !booth.ownerPasswordHash ||
+    !(await bcrypt.compare(password, booth.ownerPasswordHash))
+  ) {
+    timing.mark("password-verified");
     return NextResponse.json({ error: "invalid" }, { status: 401 });
+  }
+  timing.mark("password-verified");
+
   await setSession({
     role: "BOOTH_OWNER",
-    id: String(b._id),
-    username: b.ownerUsername,
+    id: booth._id.toString(),
+    username: booth.ownerUsername,
   });
+  timing.finish();
   return NextResponse.json({ ok: true });
 }

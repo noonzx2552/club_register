@@ -1,9 +1,6 @@
-import mongoose from "mongoose";
+import mongoose, { type Model } from "mongoose";
 import bcrypt from "bcryptjs";
-import { loadEnvConfig } from "@next/env";
-import { Admin, Booth } from "../src/models";
-
-loadEnvConfig(process.cwd());
+import { Admin, Booth } from "../src/models/index.js";
 
 async function main() {
   try {
@@ -29,7 +26,8 @@ async function main() {
       );
     }
 
-    await Admin.findOneAndUpdate(
+    type AdminModel = Model<Record<string, unknown>>;
+    await (Admin as unknown as AdminModel).findOneAndUpdate(
       { username: adminUsername },
       {
         username: adminUsername,
@@ -42,7 +40,8 @@ async function main() {
 
     if (!isProduction || process.env.SEED_DEMO_BOOTH === "true") {
       const ownerHash = await bcrypt.hash("booth1234", 12);
-      await Booth.findOneAndUpdate(
+      type BoothModel = Model<Record<string, unknown>>;
+      await (Booth as unknown as BoothModel).findOneAndUpdate(
         { slug: "demo" },
         {
           name: "ชุมนุมสาธิต",

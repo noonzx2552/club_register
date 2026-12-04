@@ -1,18 +1,29 @@
 services:
   app:
     build: .
-    restart: unless-stopped
-    ports: ["3000:3000"]
-    environment:
-      MONGODB_URI: mongodb://mongo:27017/club_fair
-      REDIS_URL: redis://redis:6379
-      JWT_SECRET: ${JWT_SECRET:-replace-this-secret}
-      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
-      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-change-me-now}
     depends_on:
       mongo: { condition: service_healthy }
       redis: { condition: service_healthy }
+      seed: { condition: service_completed_successfully }
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/club_fair
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
+    restart: unless-stopped
+    ports: ["3000:3000"]
+  seed:
+    build: .
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/club_fair
+      NODE_ENV: production
+      ADMIN_USERNAME: ${ADMIN_USERNAME}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SEED_DEMO_BOOTH: ${SEED_DEMO_BOOTH:-true}
+    command: ["node", "scripts/seed.js"]
+    depends_on:
+      mongo: { condition: service_healthy }
+    restart: "no"
   mongo:
     image: mongo:7
     restart: unless-stopped

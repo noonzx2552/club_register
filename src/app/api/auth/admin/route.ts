@@ -4,7 +4,10 @@ import { connectDB } from "@/src/lib/db";
 import { Admin } from "@/src/models";
 import { setSession } from "@/src/lib/auth";
 import { recordAudit } from "@/src/lib/audit";
+import { startTiming } from "@/src/lib/timing";
+
 export async function POST(req: Request) {
+  const timing = startTiming("admin-login");
   let body: unknown;
   try {
     body = await req.json();
@@ -30,32 +33,45 @@ export async function POST(req: Request) {
   const username = body.username.trim();
   const password = body.password;
   await connectDB();
-  const a = await Admin.findOne({ username });
-  const passwordMatches = a?.passwordHash
-    ? await bcrypt.compare(password, a.passwordHash)
+  timing.mark("db-connected");
+  const admin = (await Admin.findOne({ username })
+    .select("username role isActive passwordHash")
+    .lean()) as {
+    _id: { toString(): string };
+    username: string;
+    role: string;
+    isActive?: boolean;
+    passwordHash: string;
+  } | null;
+  timing.mark("user-loaded");
+
+  const passwordMatches = admin?.passwordHash
+    ? await bcrypt.compare(password, admin.passwordHash)
     : false;
+  timing.mark("password-verified");
   if (
-    !a ||
-    a.isActive === false ||
-    a.role !== "SUPER_ADMIN" ||
+    !admin ||
+    admin.isActive === false ||
+    admin.role !== "SUPER_ADMIN" ||
     !passwordMatches
   ) {
     return NextResponse.json({ error: "invalid" }, { status: 401 });
   }
-  await recordAudit(
+  void recordAudit(
     { role: "SUPER_ADMIN", username },
     {
       action: "admin.login.succeeded",
       targetType: "admin",
-      targetId: String(a._id),
+      targetId: admin._id.toString(),
       targetLabel: username,
       summary: "เข้าสู่ระบบผู้ดูแลสำเร็จ",
     },
   );
   await setSession({
     role: "SUPER_ADMIN",
-    id: String(a._id),
+    id: admin._id.toString(),
     username,
   });
+  timing.finish();
   return NextResponse.json({ ok: true });
 }

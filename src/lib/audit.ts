@@ -24,5 +24,7 @@ export async function recordAudit(actor: AuditActor, event: AuditEvent) {
     targetId: event.targetId,
     targetLabel: event.targetLabel?.slice(0, 120),
     summary: event.summary.slice(0, 240),
+  }).catch((error: unknown) => {
+    console.error("Failed to write audit log", error);
   });
 }

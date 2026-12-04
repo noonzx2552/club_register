@@ -43,6 +43,8 @@ const regSchema = new Schema({
   checkedInAt: { type: Date, default: Date.now },
 });
 regSchema.index({ boothId: 1, studentId: 1 }, { unique: true });
+regSchema.index({ boothId: 1, checkedInAt: -1 });
+regSchema.index({ studentId: 1, checkedInAt: -1 });
 const auditLogSchema = new Schema(
   {
     actorRole: { type: String, required: true },
