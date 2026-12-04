@@ -3,6 +3,8 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/src/lib/db";
 import { Booth } from "@/src/models";
 import { setSession } from "@/src/lib/auth";
+import { recordAudit } from "@/src/lib/audit";
+import { getRequestContext } from "@/src/lib/request-context";
 import { startTiming } from "@/src/lib/timing";
 
 export async function POST(req: Request) {
@@ -61,6 +63,17 @@ export async function POST(req: Request) {
     id: booth._id.toString(),
     username: booth.ownerUsername,
   });
+  void recordAudit(
+    { role: "BOOTH_OWNER", username },
+    {
+      action: "booth.login.succeeded",
+      targetType: "booth",
+      targetId: booth._id.toString(),
+      targetLabel: username,
+      summary: "เจ้าของซุ้มเข้าสู่ระบบสำเร็จ",
+    },
+    getRequestContext(req),
+  );
   timing.finish();
   return NextResponse.json({ ok: true });
 }

@@ -14,7 +14,18 @@ type AuditEvent = {
   summary: string;
 };
 
-export async function recordAudit(actor: AuditActor, event: AuditEvent) {
+type AuditRequestContext = {
+  ip?: string;
+  userAgent?: string;
+  browser?: string;
+  device?: string;
+};
+
+export async function recordAudit(
+  actor: AuditActor,
+  event: AuditEvent,
+  requestContext?: AuditRequestContext,
+) {
   await connectDB();
   await AuditLog.create({
     actorRole: actor.role,
@@ -23,6 +34,10 @@ export async function recordAudit(actor: AuditActor, event: AuditEvent) {
     targetType: event.targetType,
     targetId: event.targetId,
     targetLabel: event.targetLabel?.slice(0, 120),
+    ipAddress: requestContext?.ip?.slice(0, 45),
+    userAgent: requestContext?.userAgent?.slice(0, 120),
+    browser: requestContext?.browser?.slice(0, 120),
+    device: requestContext?.device?.slice(0, 120),
     summary: event.summary.slice(0, 240),
   }).catch((error: unknown) => {
     console.error("Failed to write audit log", error);

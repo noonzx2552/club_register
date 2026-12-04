@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { session } from "@/src/lib/auth";
 import { connectDB } from "@/src/lib/db";
 import { recordAudit } from "@/src/lib/audit";
+import { getRequestContext } from "@/src/lib/request-context";
 import { Admin } from "@/src/models";
 
 function isDuplicateKeyError(error: unknown): boolean {
@@ -77,13 +78,17 @@ export async function POST(request: Request) {
       passwordHash: await bcrypt.hash(password, 12),
       role: "SUPER_ADMIN",
     });
-    await recordAudit(currentSession, {
-      action: "admin.created",
-      targetType: "admin",
-      targetId: String(admin._id),
-      targetLabel: username,
-      summary: "เพิ่มผู้ดูแลระบบ",
-    });
+    await recordAudit(
+      currentSession,
+      {
+        action: "admin.created",
+        targetType: "admin",
+        targetId: String(admin._id),
+        targetLabel: username,
+        summary: "เพิ่มผู้ดูแลระบบ",
+      },
+      getRequestContext(request),
+    );
     return NextResponse.json(
       {
         _id: admin._id,

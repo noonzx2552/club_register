@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { session } from "@/src/lib/auth";
 import { connectDB } from "@/src/lib/db";
 import { recordAudit } from "@/src/lib/audit";
+import { getRequestContext } from "@/src/lib/request-context";
 import { Student } from "@/src/models";
 
 export async function GET() {
@@ -50,13 +51,17 @@ export async function POST(request: Request) {
       classroom: classroom.trim(),
       passwordHash: await bcrypt.hash(password, 12),
     });
-    await recordAudit(currentSession, {
-      action: "student.created",
-      targetType: "student",
-      targetId: String(student._id),
-      targetLabel: "บัญชีนักเรียน",
-      summary: "สร้างบัญชีนักเรียน",
-    });
+    await recordAudit(
+      currentSession,
+      {
+        action: "student.created",
+        targetType: "student",
+        targetId: String(student._id),
+        targetLabel: "บัญชีนักเรียน",
+        summary: "สร้างบัญชีนักเรียน",
+      },
+      getRequestContext(request),
+    );
     return NextResponse.json(
       {
         _id: student._id,

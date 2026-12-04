@@ -21,7 +21,7 @@ export default function Home() {
       </PageHeader>
       <main className="page-content hero">
         <section>
-          <span className="eyebrow">ตลาดนัดชุมนุม · Club Fair</span>
+          <span className="eyebrow">โรงเรียนระยองวิทยาคม</span>
           <h1 className="hero-title">
             พบชุมนุมที่ใช่
             <br />
@@ -42,9 +42,7 @@ export default function Home() {
         </section>
         <aside aria-label="ขั้นตอนการลงทะเบียน" className="hero-panel">
           <span className="tag">เช็กอินด้วย QR</span>
-          <h2 style={{ margin: "18px 0 0", fontSize: 24 }}>
-            เริ่มต้นง่ายใน 3 ขั้นตอน
-          </h2>
+          <h2 className="hero-panel-title">เริ่มต้นง่ายใน 3 ขั้นตอน</h2>
           <p className="muted" style={{ margin: "8px 0 0", lineHeight: 1.7 }}>
             พร้อมออกไปทำความรู้จักกับทุกชุมนุมในงาน
           </p>
@@ -55,10 +53,7 @@ export default function Home() {
                   <Icon aria-hidden="true" size={17} />
                 </span>
                 <span>
-                  <span
-                    className="muted"
-                    style={{ display: "block", fontSize: 11 }}
-                  >
+                  <span className="muted hero-step-number">
                     STEP 0{index + 1}
                   </span>
                   {label}

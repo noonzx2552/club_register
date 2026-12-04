@@ -18,6 +18,9 @@ type AuditEntry = {
   action: string;
   targetType: string;
   targetLabel?: string;
+  ipAddress?: string;
+  browser?: string;
+  device?: string;
   summary: string;
   createdAt: string;
 };
@@ -33,8 +36,10 @@ const actionLabels: Record<string, string> = {
   "admin.login.succeeded": "เข้าสู่ระบบผู้ดูแลสำเร็จ",
   "admin.created": "เพิ่มผู้ดูแล",
   "booth.created": "สร้างซุ้ม",
+  "booth.login.succeeded": "เจ้าของซุ้มเข้าสู่ระบบ",
   "booth.pin.rotated": "สุ่ม PIN ใหม่",
   "student.created": "สร้างบัญชีนักเรียน",
+  "student.login.succeeded": "นักเรียนเข้าสู่ระบบ",
   "checkin.created": "เช็กอิน",
   "registrations.exported": "ส่งออก CSV",
 };
@@ -117,6 +122,7 @@ export default function AdminLogsPage() {
                   <th>เวลา</th>
                   <th>ผู้กระทำ</th>
                   <th>กิจกรรม</th>
+                  <th>อุปกรณ์ / IP</th>
                   <th>รายการ</th>
                 </tr>
               </thead>
@@ -141,19 +147,26 @@ export default function AdminLogsPage() {
                         {entry.summary}
                       </span>
                     </td>
+                    <td>
+                      {entry.browser || "ไม่ระบุ"}
+                      <span className="muted audit-context">
+                        {entry.device || "ไม่ระบุ"} ·{" "}
+                        {entry.ipAddress || "ไม่ระบุ IP"}
+                      </span>
+                    </td>
                     <td>{entry.targetLabel || entry.targetType}</td>
                   </tr>
                 ))}
                 {!busy && data?.logs.length === 0 ? (
                   <tr>
-                    <td className="muted" colSpan={4}>
+                    <td className="muted" colSpan={5}>
                       ยังไม่มีประวัติกิจกรรม
                     </td>
                   </tr>
                 ) : null}
                 {busy && !data ? (
                   <tr>
-                    <td className="muted" colSpan={4}>
+                    <td className="muted" colSpan={5}>
                       กำลังโหลดประวัติ...
                     </td>
                   </tr>

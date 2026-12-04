@@ -49,9 +49,9 @@ export default function StudentLogin() {
       <PageHeader />
       <main className="page-content narrow page-main">
         <div className="page-heading">
-          <span className="eyebrow">STUDENT ACCOUNT</span>
-          <h1>เข้าสู่ระบบนักเรียน</h1>
-          <p>ใช้บัญชีที่ได้รับจากผู้ดูแลงาน ก่อนสแกน QR และเช็กอินแต่ละซุ้ม</p>
+          <span className="eyebrow">นักเรียน</span>
+          <h1>เข้าสู่ระบบเพื่อเริ่มเดินงาน</h1>
+          <p>ล็อกอินครั้งเดียว สแกน QR ที่ซุ้ม แล้วกรอก PIN บนจอร้าน</p>
         </div>
         <section className="card">
           <span className="brand-mark" style={{ marginBottom: 20 }}>

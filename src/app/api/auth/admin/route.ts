@@ -4,6 +4,7 @@ import { connectDB } from "@/src/lib/db";
 import { Admin } from "@/src/models";
 import { setSession } from "@/src/lib/auth";
 import { recordAudit } from "@/src/lib/audit";
+import { getRequestContext } from "@/src/lib/request-context";
 import { startTiming } from "@/src/lib/timing";
 
 export async function POST(req: Request) {
@@ -66,6 +67,7 @@ export async function POST(req: Request) {
       targetLabel: username,
       summary: "เข้าสู่ระบบผู้ดูแลสำเร็จ",
     },
+    getRequestContext(req),
   );
   await setSession({
     role: "SUPER_ADMIN",

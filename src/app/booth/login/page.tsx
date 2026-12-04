@@ -42,9 +42,9 @@ export default function BoothLogin() {
       <PageHeader />
       <main className="page-content narrow page-main">
         <div className="page-heading">
-          <span className="eyebrow">BOOTH OWNER</span>
-          <h1>จัดการหน้าซุ้มของคุณ</h1>
-          <p>เข้าสู่ระบบเพื่อเปิด PIN เช็กอินและติดตามผู้เข้าร่วมกิจกรรม</p>
+          <span className="eyebrow">เจ้าของซุ้ม</span>
+          <h1>เปิดซุ้มรับเช็กอิน</h1>
+          <p>เข้าสู่ระบบเพื่อเปิด PIN และดูรายชื่อผู้มาเยือนแบบเรียลไทม์</p>
         </div>
         <section className="card">
           <span className="brand-mark" style={{ marginBottom: 20 }}>

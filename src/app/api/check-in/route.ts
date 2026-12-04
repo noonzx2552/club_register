@@ -4,6 +4,7 @@ import { session } from "@/src/lib/auth";
 import { Booth, Registration, Student } from "@/src/models";
 import { validPin, rateLimit, lock } from "@/src/lib/redis";
 import { recordAudit } from "@/src/lib/audit";
+import { getRequestContext } from "@/src/lib/request-context";
 export async function POST(req: Request) {
   const currentSession = await session("STUDENT");
   if (!currentSession?.id)
@@ -73,6 +74,7 @@ export async function POST(req: Request) {
         targetLabel: b.name,
         summary: "มีการเช็กอินใหม่",
       },
+      getRequestContext(req),
     );
     return NextResponse.json({ ok: true });
   } catch (error) {

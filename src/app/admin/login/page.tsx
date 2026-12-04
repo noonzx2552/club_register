@@ -42,9 +42,9 @@ export default function AdminLogin() {
       <PageHeader />
       <main className="page-content narrow page-main">
         <div className="page-heading">
-          <span className="eyebrow">ADMIN ACCESS</span>
-          <h1>ยินดีต้อนรับกลับ</h1>
-          <p>เข้าสู่ระบบผู้ดูแลงานเพื่อจัดการซุ้มและดูภาพรวมกิจกรรม</p>
+          <span className="eyebrow">ครูผู้ดูแลงาน</span>
+          <h1>เข้าสู่ระบบจัดการงาน</h1>
+          <p>ดูภาพรวมซุ้ม บัญชีนักเรียน และประวัติการใช้งานทั้งหมด</p>
         </div>
         <section className="card">
           <span className="brand-mark" style={{ marginBottom: 20 }}>

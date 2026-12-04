@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { session } from "@/src/lib/auth";
 import { connectDB } from "@/src/lib/db";
 import { recordAudit } from "@/src/lib/audit";
+import { getRequestContext } from "@/src/lib/request-context";
 import { Booth } from "@/src/models";
 
 function isDuplicateKeyError(error: unknown): error is { code: number } {
@@ -45,13 +46,17 @@ export async function POST(request: Request) {
     });
     const { ownerPasswordHash: _ownerPasswordHash, ...safeBooth } =
       booth.toObject();
-    await recordAudit(currentSession, {
-      action: "booth.created",
-      targetType: "booth",
-      targetId: String(booth._id),
-      targetLabel: booth.name,
-      summary: "สร้างซุ้มใหม่",
-    });
+    await recordAudit(
+      currentSession,
+      {
+        action: "booth.created",
+        targetType: "booth",
+        targetId: String(booth._id),
+        targetLabel: booth.name,
+        summary: "สร้างซุ้มใหม่",
+      },
+      getRequestContext(request),
+    );
     return NextResponse.json(safeBooth);
   } catch (error) {
     if (isDuplicateKeyError(error)) {

@@ -4,6 +4,8 @@ import { session, setSession } from "@/src/lib/auth";
 import { connectDB } from "@/src/lib/db";
 import { Student } from "@/src/models";
 import { rateLimit } from "@/src/lib/redis";
+import { recordAudit } from "@/src/lib/audit";
+import { getRequestContext } from "@/src/lib/request-context";
 import { startTiming } from "@/src/lib/timing";
 
 export async function GET() {
@@ -105,6 +107,17 @@ export async function POST(request: Request) {
     fullName: student.fullName,
     classroom: student.classroom,
   });
+  void recordAudit(
+    { role: "STUDENT", username: studentId },
+    {
+      action: "student.login.succeeded",
+      targetType: "student",
+      targetId: String(student._id),
+      targetLabel: student.fullName,
+      summary: "นักเรียนเข้าสู่ระบบสำเร็จ",
+    },
+    getRequestContext(request),
+  );
   timing.finish();
   return NextResponse.json({ ok: true });
 }
