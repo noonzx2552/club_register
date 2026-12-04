@@ -582,6 +582,10 @@ textarea:focus-visible {
   border-radius: 14px;
 }
 
+.student-history-card {
+  margin-top: 24px;
+}
+
 .student-history-info {
   min-width: 0;
   overflow-wrap: anywhere;

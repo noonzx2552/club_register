@@ -6,7 +6,7 @@ import { Booth, Registration, Student } from "@/src/models";
 type PopulatedRegistration = {
   _id: { toString(): string };
   checkedInAt: Date;
-  boothId: { name: string; slug: string } | null;
+  boothId: { name: string } | null;
 };
 
 export async function GET() {
@@ -30,10 +30,7 @@ export async function GET() {
     studentId: student.studentId,
   })
     .select("boothId checkedInAt")
-    .populate<{ boothId: PopulatedRegistration["boothId"] }>(
-      "boothId",
-      "name slug",
-    )
+    .populate<{ boothId: PopulatedRegistration["boothId"] }>("boothId", "name")
     .sort({ checkedInAt: -1 })
     .lean<PopulatedRegistration[]>();
 
@@ -41,7 +38,6 @@ export async function GET() {
     registrations.map((registration) => ({
       id: registration._id.toString(),
       boothName: registration.boothId?.name || "ซุ้มที่เช็กอิน",
-      boothSlug: registration.boothId?.slug || "",
       checkedInAt: registration.checkedInAt.toISOString(),
     })),
   );

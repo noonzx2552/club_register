@@ -36,7 +36,6 @@ type StudentProfile = {
 type CheckInRecord = {
   id: string;
   boothName: string;
-  boothSlug: string;
   checkedInAt: string;
 };
 
@@ -253,7 +252,7 @@ export default function CheckIn() {
                   <div>
                     <h2 style={{ margin: "8px 0" }}>สแกน QR Code ประจำซุ้ม</h2>
                     <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                      อนุญาตการใช้กล้อง แล้วหันไปที่ QR ที่ติดอยู่หน้าซุ้ม (กล้องต้องใช้ผ่าน HTTPS)
+                      อนุญาตการใช้กล้อง แล้วหันไปที่ QR ที่ติดอยู่หน้าซุ้ม
                     </p>
                   </div>
                   {scanning ? (
@@ -375,7 +374,10 @@ export default function CheckIn() {
           )}
         </section>
         {student ? (
-          <section aria-labelledby="student-checkin-history" className="card">
+          <section
+            aria-labelledby="student-checkin-history"
+            className="card student-history-card"
+          >
             <div
               style={{
                 display: "flex",
@@ -415,11 +417,6 @@ export default function CheckIn() {
                       <strong style={{ display: "block" }}>
                         {checkIn.boothName}
                       </strong>
-                      {checkIn.boothSlug ? (
-                        <span className="muted" style={{ fontSize: 12 }}>
-                          /r/{checkIn.boothSlug}
-                        </span>
-                      ) : null}
                     </span>
                     <time
                       className="student-history-time muted"
