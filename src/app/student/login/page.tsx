@@ -1,9 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CircleNotch, Key, UserCircle } from "@phosphor-icons/react";
+import { UserCircle } from "@phosphor-icons/react";
+import { Button } from "@cloudflare/kumo/components/button";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 export default function StudentLogin() {
   const [studentId, setStudentId] = useState("");
@@ -47,20 +49,18 @@ export default function StudentLogin() {
   return (
     <>
       <PageHeader />
-      <main className="page-content narrow page-main">
+      <main className="page-content narrow page-main" id="main-content">
         <div className="page-heading">
           <span className="eyebrow">นักเรียน</span>
           <h1>เข้าสู่ระบบเพื่อเริ่มเดินงาน</h1>
           <p>ล็อกอินครั้งเดียว สแกน QR ที่ซุ้ม แล้วกรอก PIN บนจอร้าน</p>
         </div>
         <section className="card">
-          <span className="brand-mark" style={{ marginBottom: 20 }}>
-            <UserCircle aria-hidden="true" size={20} />
-          </span>
-          <h2 style={{ fontSize: 20 }}>บัญชีนักเรียน</h2>
-          <p className="muted" style={{ margin: "0 0 22px", fontSize: 13 }}>
-            หากยังไม่มีบัญชี กรุณาติดต่อผู้ดูแลงาน
-          </p>
+          <SectionHeader
+            description="หากยังไม่มีบัญชี กรุณาติดต่อผู้ดูแลงาน"
+            icon={<UserCircle aria-hidden="true" size={19} />}
+            title="บัญชีนักเรียน"
+          />
           <form className="stack" onSubmit={submit}>
             <label className="field">
               รหัสนักเรียน
@@ -89,14 +89,16 @@ export default function StudentLogin() {
                 {error}
               </div>
             ) : null}
-            <button className="btn primary full" disabled={busy} type="submit">
-              {busy ? (
-                <CircleNotch aria-hidden="true" className="spin" size={18} />
-              ) : (
-                <Key aria-hidden="true" size={17} />
-              )}
+            <Button
+              className="full"
+              disabled={busy}
+              loading={busy}
+              size="lg"
+              type="submit"
+              variant="primary"
+            >
               {busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
-            </button>
+            </Button>
           </form>
         </section>
       </main>

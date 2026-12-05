@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, CircleNotch } from "@phosphor-icons/react";
+import { Button } from "@cloudflare/kumo/components/button";
 import { Html5Qrcode } from "html5-qrcode";
 
 type BoothQrScannerProps = {
@@ -112,15 +113,18 @@ export default function BoothQrScanner({ onScan }: BoothQrScannerProps) {
             <Camera aria-hidden="true" size={16} /> {error}
           </p>
           {canRetry ? (
-            <button
-              className="btn primary full"
+            <Button
+              className="full"
               disabled={starting}
+              icon={Camera}
+              loading={starting}
               onClick={() => void startScanner()}
+              size="lg"
               type="button"
+              variant="primary"
             >
-              <Camera aria-hidden="true" size={16} />
               {starting ? "กำลังขอใช้กล้อง..." : "ขออนุญาตกล้องอีกครั้ง"}
-            </button>
+            </Button>
           ) : null}
         </>
       ) : null}

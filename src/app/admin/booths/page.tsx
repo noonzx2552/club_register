@@ -1,17 +1,13 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
 import QRCode from "qrcode";
-import {
-  ArrowLeft,
-  DownloadSimple,
-  Plus,
-  QrCode,
-  Storefront,
-} from "@phosphor-icons/react";
+import { DownloadSimple, Plus, Storefront } from "@phosphor-icons/react";
+import EmptyState from "@/src/components/EmptyState";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 type Booth = {
   _id: string;
@@ -102,31 +98,37 @@ export default function BoothManagement() {
   return (
     <>
       <PageHeader>
-        <Link href="/admin/students">บัญชีนักเรียน</Link>
-        <Link href="/admin/dashboard">
-          <ArrowLeft aria-hidden="true" size={15} /> ภาพรวม
-        </Link>
-        <Link href="/admin/users">ผู้ดูแลระบบ</Link>
-        <Link href="/admin/logs">ประวัติระบบ</Link>
+        <LinkButton href="/admin/students" size="sm" variant="ghost">
+          บัญชีนักเรียน
+        </LinkButton>
+        <LinkButton href="/admin/dashboard" size="sm" variant="ghost">
+          ภาพรวม
+        </LinkButton>
+        <LinkButton href="/admin/users" size="sm" variant="ghost">
+          ผู้ดูแลระบบ
+        </LinkButton>
+        <LinkButton href="/admin/logs" size="sm" variant="ghost">
+          ประวัติระบบ
+        </LinkButton>
         <LogoutButton role="SUPER_ADMIN" redirectTo="/admin/login" />
       </PageHeader>
-      <main className="page-content page-main">
+      <main className="page-content page-main" id="main-content">
         <div className="page-heading">
-          <span className="eyebrow">BOOTH MANAGEMENT</span>
+          <span className="eyebrow">จัดการซุ้มชุมนุม</span>
           <h1>จัดการซุ้มในงาน</h1>
           <p>สร้างซุ้มและ QR Code สำหรับติดตั้งบริเวณหน้าบูธ</p>
         </div>
         {error ? (
-          <div className="status" role="alert" style={{ marginBottom: 18 }}>
+          <div className="status page-status" role="alert">
             {error}
           </div>
         ) : null}
-        <div className="grid two" style={{ alignItems: "start" }}>
+        <div className="grid two admin-grid">
           <section className="card">
             <span className="tag">
               <Plus aria-hidden="true" size={13} /> เพิ่มซุ้มใหม่
             </span>
-            <h2 style={{ marginTop: 16 }}>ข้อมูลซุ้ม</h2>
+            <SectionHeader title="ข้อมูลซุ้ม" />
             <form className="stack" onSubmit={createBooth}>
               <label className="field">
                 ชื่อชุมนุม
@@ -196,56 +198,38 @@ export default function BoothManagement() {
               <label className="field">
                 สีประจำซุ้ม
                 <input
-                  className="input"
+                  className="input color-input"
                   onChange={(event) =>
                     setForm({ ...form, themeColor: event.target.value })
                   }
-                  style={{ height: 50, padding: 5 }}
                   type="color"
                   value={form.themeColor}
                 />
               </label>
-              <button
-                className="btn primary full"
+              <Button
+                className="full"
                 disabled={busy}
+                loading={busy}
+                size="lg"
                 type="submit"
+                variant="primary"
               >
-                <Plus aria-hidden="true" size={17} />{" "}
                 {busy ? "กำลังบันทึก..." : "สร้างซุ้ม"}
-              </button>
+              </Button>
             </form>
           </section>
           <div className="stack">
             <section className="card">
-              <h2>
-                ซุ้มทั้งหมด{" "}
-                <span className="muted" style={{ fontSize: 14 }}>
-                  ({booths.length})
-                </span>
-              </h2>
-              <div className="stack" style={{ gap: 10, marginTop: 18 }}>
+              <SectionHeader
+                description={`ทั้งหมด ${booths.length} ซุ้ม`}
+                icon={<Storefront aria-hidden="true" size={18} />}
+                title="ซุ้มทั้งหมด"
+              />
+              <div className="stack compact-list">
                 {booths.length ? (
                   booths.map((booth) => (
-                    <article
-                      key={booth._id}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        gap: 12,
-                        padding: 14,
-                        border: "1px solid var(--line)",
-                        borderRadius: 15,
-                      }}
-                    >
-                      <div
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 12,
-                          minWidth: 0,
-                        }}
-                      >
+                    <article className="list-item booth-item" key={booth._id}>
+                      <div className="booth-info">
                         <span
                           className="step-number"
                           style={{
@@ -255,44 +239,36 @@ export default function BoothManagement() {
                         >
                           <Storefront aria-hidden="true" size={18} />
                         </span>
-                        <div style={{ minWidth: 0 }}>
-                          <strong
-                            style={{
-                              display: "block",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
+                        <div className="booth-copy">
+                          <strong className="list-title booth-name">
                             {booth.name}
                           </strong>
-                          <span className="muted" style={{ fontSize: 12 }}>
+                          <span className="muted list-subtitle">
                             /r/{booth.slug} ·{" "}
                             {booth.isActive ? "เปิดใช้งาน" : "ปิดใช้งาน"}
                           </span>
                         </div>
                       </div>
-                      <button
-                        className="btn secondary"
+                      <Button
                         onClick={() => showQr(booth)}
+                        size="base"
                         type="button"
+                        variant="outline"
                       >
-                        <QrCode aria-hidden="true" size={16} /> QR
-                      </button>
+                        QR
+                      </Button>
                     </article>
                   ))
                 ) : (
-                  <p className="muted">ยังไม่มีซุ้มในระบบ</p>
+                  <EmptyState>ยังไม่มีซุ้มในระบบ</EmptyState>
                 )}
               </div>
             </section>
             {selected ? (
-              <section className="card" style={{ textAlign: "center" }}>
-                <span className="eyebrow">STATIC QR CODE</span>
+              <section className="card qr-panel">
+                <span className="eyebrow">QR Code ประจำซุ้ม</span>
                 <h2>{selected.name}</h2>
-                <p
-                  className="muted"
-                  style={{ overflowWrap: "anywhere", fontSize: 12 }}
-                >
+                <p className="muted qr-url">
                   {window.location.origin}/r/{selected.slug}
                 </p>
                 {qrPng ? (
@@ -303,24 +279,23 @@ export default function BoothManagement() {
                     width={220}
                   />
                 ) : null}
-                <div
-                  className="hero-actions"
-                  style={{ justifyContent: "center" }}
-                >
-                  <a
-                    className="btn primary"
+                <div className="hero-actions centered">
+                  <LinkButton
                     download={`${selected.slug}-qr.png`}
                     href={qrPng}
+                    size="base"
+                    variant="primary"
                   >
                     <DownloadSimple aria-hidden="true" size={16} /> ดาวน์โหลด PNG
-                  </a>
-                  <a
-                    className="btn secondary"
+                  </LinkButton>
+                  <LinkButton
                     download={`${selected.slug}-qr.svg`}
                     href={qrSvg}
+                    size="base"
+                    variant="outline"
                   >
                     <DownloadSimple aria-hidden="true" size={16} /> ดาวน์โหลด SVG
-                  </a>
+                  </LinkButton>
                 </div>
               </section>
             ) : null}

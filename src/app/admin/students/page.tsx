@@ -1,10 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Key, Plus, UsersThree } from "@phosphor-icons/react";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
+import { Plus, UsersThree } from "@phosphor-icons/react";
+import EmptyState from "@/src/components/EmptyState";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 type Student = {
   _id: string;
@@ -76,43 +78,45 @@ export default function StudentManagement() {
   return (
     <>
       <PageHeader>
-        <Link href="/admin/dashboard">
-          <ArrowLeft aria-hidden="true" size={15} /> ภาพรวม
-        </Link>
-        <Link href="/admin/booths">จัดการซุ้ม</Link>
-        <Link href="/admin/users">ผู้ดูแลระบบ</Link>
-        <Link href="/admin/logs">ประวัติระบบ</Link>
+        <LinkButton href="/admin/dashboard" size="sm" variant="ghost">
+          ภาพรวม
+        </LinkButton>
+        <LinkButton href="/admin/booths" size="sm" variant="ghost">
+          จัดการซุ้ม
+        </LinkButton>
+        <LinkButton href="/admin/users" size="sm" variant="ghost">
+          ผู้ดูแลระบบ
+        </LinkButton>
+        <LinkButton href="/admin/logs" size="sm" variant="ghost">
+          ประวัติระบบ
+        </LinkButton>
         <LogoutButton role="SUPER_ADMIN" redirectTo="/admin/login" />
       </PageHeader>
-      <main className="page-content page-main">
+      <main className="page-content page-main" id="main-content">
         <div className="page-heading">
-          <span className="eyebrow">STUDENT ACCOUNTS</span>
+          <span className="eyebrow">บัญชีนักเรียน</span>
           <h1>บัญชีนักเรียน</h1>
           <p>สร้างบัญชีให้นักเรียนใช้เข้าสู่ระบบก่อนเช็กอินที่ซุ้ม</p>
         </div>
         {error ? (
-          <div className="status" role="alert" style={{ marginBottom: 18 }}>
+          <div className="status page-status" role="alert">
             {error}
           </div>
         ) : null}
         {success ? (
-          <div
-            className="status success"
-            role="status"
-            style={{ marginBottom: 18 }}
-          >
+          <div className="status success page-status" role="status">
             {success} แจ้งรหัสผ่านให้นักเรียนเก็บรักษาไว้
           </div>
         ) : null}
-        <div className="grid two" style={{ alignItems: "start" }}>
+        <div className="grid two admin-grid">
           <section className="card">
             <span className="tag">
               <Plus aria-hidden="true" size={13} /> เพิ่มบัญชี
             </span>
-            <h2 style={{ marginTop: 16 }}>สร้างบัญชีนักเรียน</h2>
-            <p className="muted" style={{ margin: "0 0 20px", fontSize: 13 }}>
-              นักเรียนใช้รหัสนักเรียนและรหัสผ่านนี้เพื่อเข้าสู่ระบบ
-            </p>
+            <SectionHeader
+              description="นักเรียนใช้รหัสนักเรียนและรหัสผ่านนี้เพื่อเข้าสู่ระบบ"
+              title="สร้างบัญชีนักเรียน"
+            />
             <form className="stack" onSubmit={createStudent}>
               <label className="field">
                 รหัสนักเรียน
@@ -164,77 +168,49 @@ export default function StudentManagement() {
                   value={form.password}
                 />
               </label>
-              <button
-                className="btn primary full"
+              <Button
+                className="full"
                 disabled={busy}
+                loading={busy}
+                size="lg"
                 type="submit"
+                variant="primary"
               >
-                <Key aria-hidden="true" size={17} />
                 {busy ? "กำลังสร้างบัญชี..." : "สร้างบัญชีนักเรียน"}
-              </button>
+              </Button>
             </form>
           </section>
 
           <section className="card">
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-              }}
-            >
-              <div>
-                <h2>บัญชีในระบบ</h2>
-                <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                  นักเรียนทั้งหมด {students.length} คน
-                </p>
-              </div>
-              <span className="step-number">
-                <UsersThree aria-hidden="true" size={18} />
-              </span>
-            </div>
-            <div className="stack" style={{ gap: 10, marginTop: 18 }}>
+            <SectionHeader
+              description={`นักเรียนทั้งหมด ${students.length} คน`}
+              icon={<UsersThree aria-hidden="true" size={18} />}
+              title="บัญชีในระบบ"
+            />
+            <div className="stack compact-list">
               {students.length ? (
                 students.map((student) => (
-                  <article
-                    key={student._id}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      padding: 14,
-                      border: "1px solid var(--line)",
-                      borderRadius: 14,
-                    }}
-                  >
+                  <article className="list-item" key={student._id}>
                     <span className="step-number">
                       <UsersThree aria-hidden="true" size={16} />
                     </span>
                     <span>
-                      <strong style={{ display: "block" }}>
-                        {student.fullName}
-                      </strong>
-                      <span className="muted" style={{ fontSize: 12 }}>
+                      <strong className="list-title">{student.fullName}</strong>
+                      <span className="muted list-subtitle">
                         {student.studentId} · {student.classroom}
                       </span>
                     </span>
                     <span
-                      className="tag"
-                      style={{
-                        marginLeft: "auto",
-                        color: student.isActive ? "#16703b" : "#7c4050",
-                        background: student.isActive ? "#e8f8ed" : "#fcecef",
-                      }}
+                      className={`tag list-tag ${
+                        student.isActive ? "tag-active" : "tag-inactive"
+                      }`}
                     >
                       {student.isActive ? "ใช้งานได้" : "ปิดใช้งาน"}
                     </span>
                   </article>
                 ))
               ) : (
-                <p className="muted" style={{ fontSize: 13 }}>
-                  ยังไม่มีบัญชีนักเรียน
-                </p>
+                <EmptyState>ยังไม่มีบัญชีนักเรียน</EmptyState>
               )}
             </div>
           </section>

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { LinkButton } from "@cloudflare/kumo/components/button";
 import { useEffect, useState } from "react";
 import {
   Buildings,
@@ -8,8 +8,10 @@ import {
   DownloadSimple,
   Storefront,
 } from "@phosphor-icons/react";
+import EmptyState from "@/src/components/EmptyState";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 type Summary = {
   totalBooths: number;
@@ -44,29 +46,35 @@ export default function AdminDashboard() {
   return (
     <>
       <PageHeader>
-        <Link href="/admin/students">บัญชีนักเรียน</Link>
-        <Link href="/admin/booths">จัดการซุ้ม</Link>
-        <Link href="/admin/users">ผู้ดูแลระบบ</Link>
-        <Link href="/admin/logs">ประวัติระบบ</Link>
-        <a href="/api/admin/export">ส่งออก CSV</a>
+        <LinkButton href="/admin/students" size="sm" variant="ghost">
+          บัญชีนักเรียน
+        </LinkButton>
+        <LinkButton href="/admin/booths" size="sm" variant="ghost">
+          จัดการซุ้ม
+        </LinkButton>
+        <LinkButton href="/admin/users" size="sm" variant="ghost">
+          ผู้ดูแลระบบ
+        </LinkButton>
+        <LinkButton href="/admin/logs" size="sm" variant="ghost">
+          ประวัติระบบ
+        </LinkButton>
+        <LinkButton href="/api/admin/export" size="sm" variant="ghost">
+          ส่งออก CSV
+        </LinkButton>
         <LogoutButton role="SUPER_ADMIN" redirectTo="/admin/login" />
       </PageHeader>
-      <main className="page-content page-main">
+      <main className="page-content page-main" id="main-content">
         <div className="page-heading">
-          <span className="eyebrow">ADMIN CONSOLE</span>
+          <span className="eyebrow">ภาพรวมผู้ดูแลงาน</span>
           <h1>ภาพรวมตลาดนัดชุมนุม</h1>
           <p>ติดตามการลงทะเบียนและสถานะของแต่ละซุ้มได้จากหน้าเดียว</p>
         </div>
         {error ? (
-          <div className="status" role="alert">
+          <div className="status page-status" role="alert">
             {error}
           </div>
         ) : null}
-        <section
-          aria-label="สถิติภาพรวม"
-          className="grid three"
-          style={{ marginBottom: 24 }}
-        >
+        <section aria-label="สถิติภาพรวม" className="grid three metrics-grid">
           <div className="metric">
             <span className="metric-label">
               <Buildings aria-hidden="true" size={15} /> ซุ้มทั้งหมด
@@ -93,25 +101,19 @@ export default function AdminDashboard() {
           </div>
         </section>
         <section className="card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-              marginBottom: 20,
-            }}
-          >
-            <div>
-              <h2>ซุ้มยอดนิยม</h2>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                เรียงตามจำนวนผู้เช็กอินสูงสุด
-              </p>
-            </div>
-            <a className="btn secondary" href="/api/admin/export">
-              <DownloadSimple aria-hidden="true" size={16} /> Export CSV
-            </a>
-          </div>
+          <SectionHeader
+            action={
+              <LinkButton
+                href="/api/admin/export"
+                size="base"
+                variant="outline"
+              >
+                <DownloadSimple aria-hidden="true" size={16} /> Export CSV
+              </LinkButton>
+            }
+            description="เรียงตามจำนวนผู้เช็กอินสูงสุด"
+            title="ซุ้มยอดนิยม"
+          />
           {summary?.popularBooths.length ? (
             <div className="table-wrap">
               <table className="table">
@@ -134,20 +136,18 @@ export default function AdminDashboard() {
               </table>
             </div>
           ) : (
-            <div
-              className="muted"
-              style={{ padding: "22px 4px", fontSize: 13 }}
-            >
+            <EmptyState>
               {summary ? "ยังไม่มีข้อมูลการลงทะเบียน" : "กำลังโหลดข้อมูล..."}
-            </div>
+            </EmptyState>
           )}
-          <Link
-            className="btn primary"
+          <LinkButton
+            className="card-action"
             href="/admin/booths"
-            style={{ marginTop: 20 }}
+            size="lg"
+            variant="primary"
           >
             ไปหน้าจัดการซุ้ม
-          </Link>
+          </LinkButton>
         </section>
       </main>
     </>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CircleNotch, SignOut } from "@phosphor-icons/react";
+import { Button } from "@cloudflare/kumo/components/button";
 import { useRouter } from "next/navigation";
 
 type SessionRole = "SUPER_ADMIN" | "BOOTH_OWNER" | "STUDENT";
@@ -42,19 +42,17 @@ export default function LogoutButton({ role, redirectTo }: LogoutButtonProps) {
 
   return (
     <>
-      <button
-        className="btn secondary logout-button"
+      <Button
+        className="logout-button"
         disabled={busy}
+        loading={busy}
         onClick={logout}
+        size="sm"
         type="button"
+        variant="ghost"
       >
-        {busy ? (
-          <CircleNotch aria-hidden="true" className="spin" size={16} />
-        ) : (
-          <SignOut aria-hidden="true" size={16} />
-        )}
         {busy ? "กำลังออกจากระบบ..." : "ออกจากระบบ"}
-      </button>
+      </Button>
       {error ? (
         <span className="logout-error" role="alert">
           {error}

@@ -1,15 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
 import { useEffect, useMemo, useState } from "react";
 import {
   DownloadSimple,
   MagnifyingGlass,
-  Radio,
   UsersThree,
 } from "@phosphor-icons/react";
+import EmptyState from "@/src/components/EmptyState";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 type Registration = {
   _id: string;
@@ -81,93 +82,63 @@ export default function BoothDashboard() {
   return (
     <>
       <PageHeader>
-        <Link href="/booth/live-pin">
-          <Radio aria-hidden="true" size={15} weight="duotone" /> Live PIN
-        </Link>
+        <LinkButton href="/booth/live-pin" size="sm" variant="ghost">
+          Live PIN
+        </LinkButton>
         <LogoutButton role="BOOTH_OWNER" redirectTo="/booth/login" />
       </PageHeader>
-      <main className="page-content page-main">
-        <div
-          className="page-heading"
-          style={{
-            display: "flex",
-            alignItems: "end",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-            gap: 18,
-          }}
-        >
+      <main className="page-content page-main" id="main-content">
+        <div className="page-heading page-heading-with-action">
           <div>
-            <span className="eyebrow">BOOTH DASHBOARD</span>
+            <span className="eyebrow">ภาพรวมเจ้าของชุมนุม</span>
             <h1>ผู้เข้าร่วมกิจกรรม</h1>
             <p>รายการเช็กอินของซุ้มนี้ อัปเดตอัตโนมัติทุก 15 วินาที</p>
           </div>
-          <button className="btn primary" onClick={exportCsv} type="button">
-            <DownloadSimple aria-hidden="true" size={16} /> Export CSV
-          </button>
+          <Button
+            icon={DownloadSimple}
+            onClick={exportCsv}
+            size="base"
+            type="button"
+            variant="outline"
+          >
+            Export CSV
+          </Button>
         </div>
         {error ? (
-          <div className="status" role="alert" style={{ marginBottom: 18 }}>
+          <div className="status page-status" role="alert">
             {error}
           </div>
         ) : null}
-        <section
-          className="metric"
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            marginBottom: 22,
-          }}
-        >
+        <section className="metric booth-summary">
           <div>
             <span className="metric-label">ลงทะเบียนแล้ว</span>
-            <strong className="metric-value" style={{ display: "block" }}>
+            <strong className="metric-value metric-value-block">
               {rows.length}
             </strong>
           </div>
-          <span className="step-number" style={{ width: 52, height: 52 }}>
+          <span className="step-number metric-icon">
             <UsersThree aria-hidden="true" size={22} />
           </span>
         </section>
         <section className="card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 16,
-              flexWrap: "wrap",
-              marginBottom: 18,
-            }}
-          >
-            <div>
-              <h2>รายชื่อผู้ลงทะเบียน</h2>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                แสดง {filteredRows.length} จาก {rows.length} รายการ
-              </p>
-            </div>
-            <label style={{ position: "relative", width: "min(320px, 100%)" }}>
-              <MagnifyingGlass
-                aria-hidden="true"
-                size={16}
-                style={{
-                  position: "absolute",
-                  top: 16,
-                  left: 13,
-                  color: "#98a2b3",
-                }}
-              />
-              <input
-                aria-label="ค้นหาผู้ลงทะเบียน"
-                className="input"
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder="ค้นหาชื่อหรือรหัสนักเรียน"
-                style={{ paddingLeft: 38 }}
-                value={query}
-              />
-            </label>
-          </div>
+          <SectionHeader
+            description={`แสดง ${filteredRows.length} จาก ${rows.length} รายการ`}
+            title="รายชื่อผู้ลงทะเบียน"
+          />
+          <label className="search-field">
+            <MagnifyingGlass
+              aria-hidden="true"
+              className="search-icon"
+              size={16}
+            />
+            <input
+              aria-label="ค้นหาผู้ลงทะเบียน"
+              className="input"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="ค้นหาชื่อหรือรหัสนักเรียน"
+              value={query}
+            />
+          </label>
           {filteredRows.length ? (
             <div className="table-wrap">
               <table className="table">
@@ -194,12 +165,9 @@ export default function BoothDashboard() {
               </table>
             </div>
           ) : (
-            <div
-              className="muted"
-              style={{ padding: "25px 4px", fontSize: 13 }}
-            >
+            <EmptyState>
               {rows.length ? "ไม่พบรายชื่อที่ตรงกับคำค้น" : "ยังไม่มีผู้ลงทะเบียน"}
-            </div>
+            </EmptyState>
           )}
         </section>
       </main>

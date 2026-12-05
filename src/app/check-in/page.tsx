@@ -11,16 +11,17 @@ import {
   useState,
 } from "react";
 import { useRouter } from "next/navigation";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
 import {
-  Camera,
   Check,
   ClockCounterClockwise,
   CircleNotch,
-  LockKey,
   QrCode,
 } from "@phosphor-icons/react";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
+import EmptyState from "@/src/components/EmptyState";
+import SectionHeader from "@/src/components/SectionHeader";
 
 const BoothQrScanner = dynamic(
   () => import("@/src/components/BoothQrScanner"),
@@ -198,12 +199,14 @@ export default function CheckIn() {
   return (
     <>
       <PageHeader>
-        <a href="/">กลับหน้าหลัก</a>
+        <LinkButton href="/" size="sm" variant="ghost">
+          กลับหน้าหลัก
+        </LinkButton>
         <LogoutButton role="STUDENT" redirectTo="/student/login" />
       </PageHeader>
-      <main className="page-content narrow page-main">
+      <main className="page-content narrow page-main" id="main-content">
         <div className="page-heading">
-          <span className="eyebrow">CLUB FAIR · CHECK-IN</span>
+          <span className="eyebrow">เช็กอินเข้าร่วมชุมนุม</span>
           <h1>เช็กอินเข้าร่วมชุมนุม</h1>
           <p>เข้าสู่ระบบแล้วสแกน QR ของซุ้ม จากนั้นกรอก PIN 6 หลัก</p>
         </div>
@@ -214,11 +217,9 @@ export default function CheckIn() {
               กำลังตรวจสอบบัญชี...
             </div>
           ) : !student ? (
-            <div className="status" role="alert">
-              {message || "กรุณาเข้าสู่ระบบนักเรียนก่อนเช็กอิน"}
-            </div>
+            <EmptyState>{message || "กรุณาเข้าสู่ระบบนักเรียนก่อนเช็กอิน"}</EmptyState>
           ) : complete ? (
-            <div style={{ padding: "22px 4px", textAlign: "center" }}>
+            <div className="success-panel">
               <span className="success-mark">
                 <Check aria-hidden="true" size={44} strokeWidth={3} />
               </span>
@@ -249,35 +250,36 @@ export default function CheckIn() {
 
               {!boothSlug ? (
                 <div className="stack">
-                  <div>
-                    <h2 style={{ margin: "8px 0" }}>สแกน QR Code ประจำซุ้ม</h2>
-                    <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                      อนุญาตการใช้กล้อง แล้วหันไปที่ QR ที่ติดอยู่หน้าซุ้ม
-                    </p>
-                  </div>
+                  <SectionHeader
+                    description="อนุญาตการใช้กล้อง แล้วหันไปที่ QR ที่ติดอยู่หน้าซุ้ม"
+                    title="สแกน QR Code ประจำซุ้ม"
+                  />
                   {scanning ? (
                     <>
                       <BoothQrScanner onScan={handleQrScan} />
-                      <button
-                        className="btn secondary full"
+                      <Button
+                        className="full"
                         onClick={() => setScanning(false)}
+                        size="lg"
                         type="button"
+                        variant="outline"
                       >
                         ปิดกล้อง
-                      </button>
+                      </Button>
                     </>
                   ) : (
-                    <button
-                      className="btn primary full"
+                    <Button
+                      className="full"
                       onClick={() => {
                         setMessage("");
                         setScanning(true);
                       }}
+                      size="lg"
                       type="button"
+                      variant="primary"
                     >
-                      <Camera aria-hidden="true" size={18} />
                       เปิดกล้องสแกน QR ซุ้ม
-                    </button>
+                    </Button>
                   )}
                   {message ? (
                     <div className="status" role="alert">
@@ -300,18 +302,19 @@ export default function CheckIn() {
                       </span>
                       <strong>{boothSlug}</strong>
                     </span>
-                    <button
-                      className="text-button"
+                    <Button
                       onClick={() => {
                         setBoothSlug("");
                         setPin("");
                         setMessage("");
                         router.replace("/check-in");
                       }}
+                      size="sm"
                       type="button"
+                      variant="ghost"
                     >
                       เปลี่ยนซุ้ม
-                    </button>
+                    </Button>
                   </div>
                   <div className="field">
                     PIN 6 หลักจากหน้าจอเจ้าของซุ้ม
@@ -347,27 +350,16 @@ export default function CheckIn() {
                       {message}
                     </div>
                   ) : null}
-                  <button
-                    className="btn primary full"
+                  <Button
+                    className="full"
                     disabled={busy || pin.length !== 6}
+                    loading={busy}
+                    size="lg"
                     type="submit"
+                    variant="primary"
                   >
-                    {busy ? (
-                      <>
-                        <CircleNotch
-                          aria-hidden="true"
-                          className="spin"
-                          size={18}
-                        />
-                        กำลังตรวจสอบ...
-                      </>
-                    ) : (
-                      <>
-                        <LockKey aria-hidden="true" size={17} />
-                        ยืนยันการเช็กอิน
-                      </>
-                    )}
-                  </button>
+                    {busy ? "กำลังตรวจสอบ..." : "ยืนยันการเช็กอิน"}
+                  </Button>
                 </form>
               )}
             </div>
@@ -378,25 +370,11 @@ export default function CheckIn() {
             aria-labelledby="student-checkin-history"
             className="card student-history-card"
           >
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-                marginBottom: 16,
-              }}
-            >
-              <div>
-                <h2 id="student-checkin-history">ประวัติการเช็กอิน</h2>
-                <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                  ซุ้มที่คุณลงทะเบียนแล้ว พร้อมวันและเวลาที่เช็กอิน
-                </p>
-              </div>
-              <span className="step-number">
-                <ClockCounterClockwise aria-hidden="true" size={18} />
-              </span>
-            </div>
+            <SectionHeader
+              description="ซุ้มที่คุณลงทะเบียนแล้ว พร้อมวันและเวลาที่เช็กอิน"
+              icon={<ClockCounterClockwise aria-hidden="true" size={18} />}
+              title={<span id="student-checkin-history">ประวัติการเช็กอิน</span>}
+            />
             {historyError ? (
               <div className="status" role="alert">
                 {historyError}
@@ -407,7 +385,7 @@ export default function CheckIn() {
                 กำลังโหลดประวัติ...
               </div>
             ) : checkIns.length ? (
-              <div className="stack" style={{ gap: 10 }}>
+              <div className="stack history-list">
                 {checkIns.map((checkIn) => (
                   <article className="student-history-item" key={checkIn.id}>
                     <span className="step-number">
@@ -431,9 +409,9 @@ export default function CheckIn() {
                 ))}
               </div>
             ) : (
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>
+              <EmptyState>
                 {historyLoading ? "กำลังโหลดประวัติ..." : "ยังไม่มีประวัติการเช็กอิน"}
-              </p>
+              </EmptyState>
             )}
           </section>
         ) : null}

@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
 import {
-  ArrowLeft,
   ArrowLeft as PreviousIcon,
   ArrowRight,
   ClockCounterClockwise,
 } from "@phosphor-icons/react";
+import EmptyState from "@/src/components/EmptyState";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 type AuditEntry = {
   _id: string;
@@ -77,43 +78,33 @@ export default function AdminLogsPage() {
   return (
     <>
       <PageHeader>
-        <Link href="/admin/dashboard">
-          <ArrowLeft aria-hidden="true" size={15} /> ภาพรวม
-        </Link>
-        <Link href="/admin/users">ผู้ดูแลระบบ</Link>
+        <LinkButton href="/admin/dashboard" size="sm" variant="ghost">
+          ภาพรวม
+        </LinkButton>
+        <LinkButton href="/admin/users" size="sm" variant="ghost">
+          ผู้ดูแลระบบ
+        </LinkButton>
         <LogoutButton role="SUPER_ADMIN" redirectTo="/admin/login" />
       </PageHeader>
-      <main className="page-content page-main">
+      <main className="page-content page-main" id="main-content">
         <div className="page-heading">
-          <span className="eyebrow">AUDIT TRAIL</span>
+          <span className="eyebrow">ประวัติการใช้งานระบบ</span>
           <h1>ประวัติระบบ</h1>
           <p>บันทึกกิจกรรมสำคัญที่จัดเก็บไว้ใน MongoDB</p>
         </div>
         {error ? (
-          <div className="status" role="alert" style={{ marginBottom: 18 }}>
+          <div className="status page-status" role="alert">
             {error}
           </div>
         ) : null}
         <section className="card">
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              marginBottom: 16,
-            }}
-          >
-            <div>
-              <h2>กิจกรรมล่าสุด</h2>
-              <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                {data ? `${data.total} รายการ · ใหม่สุดก่อน` : "กำลังโหลด..."}
-              </p>
-            </div>
-            <span className="step-number">
-              <ClockCounterClockwise aria-hidden="true" size={18} />
-            </span>
-          </div>
+          <SectionHeader
+            description={
+              data ? `${data.total} รายการ · ใหม่สุดก่อน` : "กำลังโหลด..."
+            }
+            icon={<ClockCounterClockwise aria-hidden="true" size={18} />}
+            title="กิจกรรมล่าสุด"
+          />
 
           <div className="table-wrap">
             <table className="table">
@@ -159,15 +150,15 @@ export default function AdminLogsPage() {
                 ))}
                 {!busy && data?.logs.length === 0 ? (
                   <tr>
-                    <td className="muted" colSpan={5}>
-                      ยังไม่มีประวัติกิจกรรม
+                    <td colSpan={5}>
+                      <EmptyState>ยังไม่มีประวัติกิจกรรม</EmptyState>
                     </td>
                   </tr>
                 ) : null}
                 {busy && !data ? (
                   <tr>
-                    <td className="muted" colSpan={5}>
-                      กำลังโหลดประวัติ...
+                    <td colSpan={5}>
+                      <EmptyState>กำลังโหลดประวัติ...</EmptyState>
                     </td>
                   </tr>
                 ) : null}
@@ -176,36 +167,30 @@ export default function AdminLogsPage() {
           </div>
 
           {data && data.totalPages > 1 ? (
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 14,
-                marginTop: 20,
-              }}
-            >
-              <button
+            <div className="pagination">
+              <Button
                 aria-label="หน้าก่อนหน้า"
-                className="btn secondary"
                 disabled={busy || page <= 1}
+                icon={PreviousIcon}
                 onClick={() => setPage((current) => current - 1)}
+                shape="square"
+                size="sm"
                 type="button"
-              >
-                <PreviousIcon aria-hidden="true" size={16} />
-              </button>
-              <span className="muted" style={{ fontSize: 13 }}>
+                variant="outline"
+              />
+              <span className="muted pagination-label">
                 หน้า {data.page} / {data.totalPages}
               </span>
-              <button
+              <Button
                 aria-label="หน้าถัดไป"
-                className="btn secondary"
                 disabled={busy || page >= data.totalPages}
+                icon={ArrowRight}
                 onClick={() => setPage((current) => current + 1)}
+                shape="square"
+                size="sm"
                 type="button"
-              >
-                <ArrowRight aria-hidden="true" size={16} />
-              </button>
+                variant="outline"
+              />
             </div>
           ) : null}
         </section>

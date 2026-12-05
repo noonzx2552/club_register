@@ -1,10 +1,12 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, Key, Plus, ShieldCheck } from "@phosphor-icons/react";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
+import { Plus, ShieldCheck } from "@phosphor-icons/react";
+import EmptyState from "@/src/components/EmptyState";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 type AdminAccount = {
   _id: string;
@@ -72,42 +74,40 @@ export default function AdminUsersPage() {
   return (
     <>
       <PageHeader>
-        <Link href="/admin/dashboard">
-          <ArrowLeft aria-hidden="true" size={15} /> ภาพรวม
-        </Link>
-        <Link href="/admin/logs">ประวัติระบบ</Link>
+        <LinkButton href="/admin/dashboard" size="sm" variant="ghost">
+          ภาพรวม
+        </LinkButton>
+        <LinkButton href="/admin/logs" size="sm" variant="ghost">
+          ประวัติระบบ
+        </LinkButton>
         <LogoutButton role="SUPER_ADMIN" redirectTo="/admin/login" />
       </PageHeader>
-      <main className="page-content page-main">
+      <main className="page-content page-main" id="main-content">
         <div className="page-heading">
-          <span className="eyebrow">ADMIN ACCESS</span>
+          <span className="eyebrow">บัญชีผู้ดูแลระบบ</span>
           <h1>ผู้ดูแลระบบ</h1>
           <p>เพิ่มบัญชีผู้ดูแลสำหรับจัดการระบบ โดยรหัสผ่านจะถูกจัดเก็บเป็น hash</p>
         </div>
         {error ? (
-          <div className="status" role="alert" style={{ marginBottom: 18 }}>
+          <div className="status page-status" role="alert">
             {error}
           </div>
         ) : null}
         {success ? (
-          <div
-            className="status success"
-            role="status"
-            style={{ marginBottom: 18 }}
-          >
+          <div className="status success page-status" role="status">
             {success}
           </div>
         ) : null}
 
-        <div className="grid two" style={{ alignItems: "start" }}>
+        <div className="grid two admin-grid">
           <section className="card">
             <span className="tag">
               <Plus aria-hidden="true" size={13} /> เพิ่มผู้ดูแล
             </span>
-            <h2 style={{ marginTop: 16 }}>สร้างบัญชีผู้ดูแล</h2>
-            <p className="muted" style={{ margin: "0 0 20px", fontSize: 13 }}>
-              ใช้ชื่อผู้ใช้ 3–32 ตัว และรหัสผ่านอย่างน้อย 12 ตัวอักษร
-            </p>
+            <SectionHeader
+              description="ใช้ชื่อผู้ใช้ 3–32 ตัว และรหัสผ่านอย่างน้อย 12 ตัวอักษร"
+              title="สร้างบัญชีผู้ดูแล"
+            />
             <form className="stack" onSubmit={createAdmin}>
               <label className="field">
                 ชื่อผู้ใช้
@@ -155,58 +155,35 @@ export default function AdminUsersPage() {
                   value={form.confirmPassword}
                 />
               </label>
-              <button
-                className="btn primary full"
+              <Button
+                className="full"
                 disabled={busy}
+                loading={busy}
+                size="lg"
                 type="submit"
+                variant="primary"
               >
-                <Key aria-hidden="true" size={17} />
                 {busy ? "กำลังสร้างบัญชี..." : "เพิ่มผู้ดูแล"}
-              </button>
+              </Button>
             </form>
           </section>
 
           <section className="card">
-            <div
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "space-between",
-                gap: 12,
-              }}
-            >
-              <div>
-                <h2>บัญชีผู้ดูแล</h2>
-                <p className="muted" style={{ margin: 0, fontSize: 13 }}>
-                  มีผู้ดูแลทั้งหมด {admins.length} บัญชี
-                </p>
-              </div>
-              <span className="step-number">
-                <ShieldCheck aria-hidden="true" size={18} />
-              </span>
-            </div>
-            <div className="stack" style={{ gap: 10, marginTop: 18 }}>
+            <SectionHeader
+              description={`มีผู้ดูแลทั้งหมด ${admins.length} บัญชี`}
+              icon={<ShieldCheck aria-hidden="true" size={18} />}
+              title="บัญชีผู้ดูแล"
+            />
+            <div className="stack compact-list">
               {admins.length ? (
                 admins.map((admin) => (
-                  <article
-                    key={admin._id}
-                    style={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 12,
-                      padding: 14,
-                      border: "1px solid var(--line)",
-                      borderRadius: 14,
-                    }}
-                  >
+                  <article className="list-item" key={admin._id}>
                     <span className="step-number">
                       <ShieldCheck aria-hidden="true" size={16} />
                     </span>
                     <span>
-                      <strong style={{ display: "block" }}>
-                        {admin.username}
-                      </strong>
-                      <span className="muted" style={{ fontSize: 12 }}>
+                      <strong className="list-title">{admin.username}</strong>
+                      <span className="muted list-subtitle">
                         {admin.createdAt
                           ? `สร้างเมื่อ ${new Intl.DateTimeFormat("th-TH", {
                               dateStyle: "medium",
@@ -214,15 +191,13 @@ export default function AdminUsersPage() {
                           : "บัญชีเดิม"}
                       </span>
                     </span>
-                    <span className="tag" style={{ marginLeft: "auto" }}>
+                    <span className="tag list-tag">
                       {admin.isActive ? "ใช้งานได้" : "ปิดใช้งาน"}
                     </span>
                   </article>
                 ))
               ) : (
-                <p className="muted" style={{ fontSize: 13 }}>
-                  ยังไม่มีบัญชีผู้ดูแล
-                </p>
+                <EmptyState>ยังไม่มีบัญชีผู้ดูแล</EmptyState>
               )}
             </div>
           </section>

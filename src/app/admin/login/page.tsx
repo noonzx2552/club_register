@@ -1,9 +1,11 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CircleNotch, Key, ShieldCheck } from "@phosphor-icons/react";
+import { ShieldCheck } from "@phosphor-icons/react";
+import { Button } from "@cloudflare/kumo/components/button";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/src/components/PageHeader";
+import SectionHeader from "@/src/components/SectionHeader";
 
 export default function AdminLogin() {
   const [username, setUsername] = useState("");
@@ -40,20 +42,18 @@ export default function AdminLogin() {
   return (
     <>
       <PageHeader />
-      <main className="page-content narrow page-main">
+      <main className="page-content narrow page-main" id="main-content">
         <div className="page-heading">
           <span className="eyebrow">ครูผู้ดูแลงาน</span>
           <h1>เข้าสู่ระบบจัดการงาน</h1>
           <p>ดูภาพรวมซุ้ม บัญชีนักเรียน และประวัติการใช้งานทั้งหมด</p>
         </div>
         <section className="card">
-          <span className="brand-mark" style={{ marginBottom: 20 }}>
-            <ShieldCheck aria-hidden="true" size={20} />
-          </span>
-          <h2 style={{ fontSize: 20 }}>เข้าสู่ระบบผู้ดูแล</h2>
-          <p className="muted" style={{ margin: "0 0 22px", fontSize: 13 }}>
-            ใช้บัญชีผู้ดูแลระบบส่วนกลาง
-          </p>
+          <SectionHeader
+            description="ใช้บัญชีผู้ดูแลระบบส่วนกลาง"
+            icon={<ShieldCheck aria-hidden="true" size={19} />}
+            title="เข้าสู่ระบบผู้ดูแล"
+          />
           <form className="stack" onSubmit={submit}>
             <label className="field">
               ชื่อผู้ใช้
@@ -81,14 +81,16 @@ export default function AdminLogin() {
                 {error}
               </div>
             ) : null}
-            <button className="btn primary full" disabled={busy} type="submit">
-              {busy ? (
-                <CircleNotch aria-hidden="true" className="spin" size={18} />
-              ) : (
-                <Key aria-hidden="true" size={17} />
-              )}
+            <Button
+              className="full"
+              disabled={busy}
+              loading={busy}
+              size="lg"
+              type="submit"
+              variant="primary"
+            >
               {busy ? "กำลังเข้าสู่ระบบ..." : "เข้าสู่ระบบ"}
-            </button>
+            </Button>
           </form>
         </section>
       </main>

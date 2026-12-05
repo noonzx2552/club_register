@@ -1,13 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { Button, LinkButton } from "@cloudflare/kumo/components/button";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowsOutSimple,
   ArrowClockwise,
-  CircleNotch,
   ShieldCheck,
-  UsersThree,
 } from "@phosphor-icons/react";
 import LogoutButton from "@/src/components/LogoutButton";
 import PageHeader from "@/src/components/PageHeader";
@@ -108,23 +106,19 @@ export default function LivePin() {
   return (
     <>
       <PageHeader>
-        <Link href="/booth/dashboard">
-          <UsersThree aria-hidden="true" size={15} /> รายชื่อผู้ลงทะเบียน
-        </Link>
+        <LinkButton href="/booth/dashboard" size="sm" variant="ghost">
+          รายชื่อผู้ลงทะเบียน
+        </LinkButton>
         <LogoutButton role="BOOTH_OWNER" redirectTo="/booth/login" />
       </PageHeader>
-      <main className="live-screen">
+      <main className="live-screen" id="main-content">
         <section className="live-content">
-          <span className="eyebrow" style={{ color: "#b7aaff" }}>
+          <span className="eyebrow live-eyebrow">
             <ShieldCheck aria-hidden="true" size={16} /> CLUB FAIR · LIVE
             CHECK-IN
           </span>
-          <h1 style={{ margin: 0, fontSize: "clamp(22px, 4vw, 34px)" }}>
-            PIN สำหรับลงทะเบียน
-          </h1>
-          <p style={{ margin: "10px 0 0", color: "#9da5ba" }}>
-            กรอกรหัสนี้บนโทรศัพท์ของผู้เข้าร่วมงาน
-          </p>
+          <h1 className="live-title">PIN สำหรับลงทะเบียน</h1>
+          <p className="live-copy">กรอกรหัสนี้บนโทรศัพท์ของผู้เข้าร่วมงาน</p>
           <div aria-live="polite" className="live-pin">
             <span className="sr-only">{pin}</span>
             {Array.from(pin.padEnd(6, "-")).map((digit, index) => (
@@ -133,9 +127,9 @@ export default function LivePin() {
               </span>
             ))}
           </div>
-          <div className="muted" style={{ color: "#c4c9d6", fontSize: 14 }}>
+          <div className="live-countdown-label">
             PIN จะเปลี่ยนในอีก{" "}
-            <strong style={{ color: "white" }}>{seconds}</strong> วินาที
+            <strong className="live-countdown-value">{seconds}</strong> วินาที
           </div>
           <div
             aria-label={`PIN หมดอายุใน ${seconds} วินาที`}
@@ -146,46 +140,39 @@ export default function LivePin() {
             />
           </div>
           {error ? (
-            <div
-              className="status"
-              role="alert"
-              style={{ maxWidth: 480, margin: "0 auto 18px" }}
-            >
+            <div className="status live-status" role="alert">
               {error}
             </div>
           ) : null}
-          <div
-            className="hero-actions"
-            style={{ justifyContent: "center", marginTop: 0 }}
-          >
-            <button
-              className="btn primary"
+          <div className="hero-actions centered">
+            <Button
               disabled={busy}
+              icon={ArrowClockwise}
+              loading={busy}
               onClick={rotatePin}
+              size="lg"
               type="button"
+              variant="primary"
             >
-              {busy ? (
-                <CircleNotch aria-hidden="true" className="spin" size={17} />
-              ) : (
-                <ArrowClockwise aria-hidden="true" size={17} />
-              )}
-              สุ่ม PIN ใหม่ทันที
-            </button>
-            <button
-              className="btn secondary"
+              {busy ? "กำลังสุ่ม PIN..." : "สุ่ม PIN ใหม่ทันที"}
+            </Button>
+            <Button
+              icon={ArrowsOutSimple}
               onClick={toggleFullscreen}
+              size="lg"
               type="button"
+              variant="outline"
             >
-              <ArrowsOutSimple aria-hidden="true" size={17} />{" "}
               {fullscreen ? "ออกจากเต็มจอ" : "เต็มจอ"}
-            </button>
-            <button
-              className="btn secondary"
+            </Button>
+            <Button
               onClick={toggleWakeLock}
+              size="lg"
               type="button"
+              variant="outline"
             >
               {wakeLockEnabled ? "ปิดโหมดหน้าจอติด" : "ป้องกันหน้าจอดับ"}
-            </button>
+            </Button>
           </div>
         </section>
       </main>

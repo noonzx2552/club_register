@@ -31,7 +31,7 @@ export async function setSession(s: Session) {
     .setProtectedHeader({ alg: "HS256" })
     .setExpirationTime("12h")
     .sign(getSecret());
-  cookies().set(cookieName(s.role), token, {
+  (await cookies()).set(cookieName(s.role), token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -42,7 +42,7 @@ export async function setSession(s: Session) {
 export async function session(
   expectedRole?: Session["role"],
 ): Promise<Session | null> {
-  const cookieStore = cookies();
+  const cookieStore = await cookies();
   const names = expectedRole
     ? [cookieName(expectedRole), "session"]
     : ["student_session", "booth_session", "admin_session", "session"];
