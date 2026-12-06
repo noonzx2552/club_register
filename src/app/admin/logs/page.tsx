@@ -29,9 +29,13 @@ type AuditEntry = {
 type AuditResponse = {
   logs: AuditEntry[];
   page: number;
+  area: LogArea;
   total: number;
   totalPages: number;
 };
+
+type LogArea = "all" | "admin" | "booth" | "student" | "registration";
+type LogSort = "newest" | "oldest";
 
 const actionLabels: Record<string, string> = {
   "admin.login.succeeded": "เข้าสู่ระบบผู้ดูแลสำเร็จ",
@@ -48,6 +52,8 @@ const actionLabels: Record<string, string> = {
 export default function AdminLogsPage() {
   const [data, setData] = useState<AuditResponse | null>(null);
   const [page, setPage] = useState(1);
+  const [area, setArea] = useState<LogArea>("all");
+  const [sort, setSort] = useState<LogSort>("newest");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
 
@@ -55,7 +61,7 @@ export default function AdminLogsPage() {
     let active = true;
     setBusy(true);
     setError("");
-    fetch(`/api/admin/logs?page=${page}`)
+    fetch(`/api/admin/logs?page=${page}&area=${area}&sort=${sort}`)
       .then(async (response) => {
         if (!response.ok) throw new Error("ไม่สามารถโหลดประวัติระบบได้");
         return (await response.json()) as AuditResponse;
@@ -73,7 +79,7 @@ export default function AdminLogsPage() {
     return () => {
       active = false;
     };
-  }, [page]);
+  }, [page, area, sort]);
 
   return (
     <>
@@ -99,12 +105,62 @@ export default function AdminLogsPage() {
         ) : null}
         <section className="card">
           <SectionHeader
-            description={
-              data ? `${data.total} รายการ · ใหม่สุดก่อน` : "กำลังโหลด..."
-            }
+            description={data ? `${data.total} รายการ` : "กำลังโหลด..."}
             icon={<ClockCounterClockwise aria-hidden="true" size={18} />}
             title="กิจกรรมล่าสุด"
           />
+
+          <div className="audit-toolbar">
+            <div className="audit-filter">
+              <label htmlFor="audit-area">แสดงกิจกรรมจาก</label>
+              <select
+                className="select"
+                id="audit-area"
+                onChange={(event) => {
+                  setArea(event.target.value as LogArea);
+                  setPage(1);
+                }}
+                value={area}
+              >
+                <option value="all">ทุกส่วน</option>
+                <option value="admin">ผู้ดูแลระบบ</option>
+                <option value="booth">เจ้าของซุ้ม</option>
+                <option value="student">นักเรียน</option>
+                <option value="registration">การลงทะเบียนและส่งออก</option>
+              </select>
+            </div>
+            <div className="audit-filter">
+              <span>เรียงตามเวลา</span>
+              <div
+                aria-label="เรียงตามเวลา"
+                className="audit-sort-options"
+                role="group"
+              >
+                <button
+                  aria-pressed={sort === "newest"}
+                  className={sort === "newest" ? "active" : ""}
+                  onClick={() => {
+                    setSort("newest");
+                    setPage(1);
+                  }}
+                  type="button"
+                >
+                  ใหม่สุดก่อน
+                </button>
+                <button
+                  aria-pressed={sort === "oldest"}
+                  className={sort === "oldest" ? "active" : ""}
+                  onClick={() => {
+                    setSort("oldest");
+                    setPage(1);
+                  }}
+                  type="button"
+                >
+                  เก่าสุดก่อน
+                </button>
+              </div>
+            </div>
+          </div>
 
           <div className="table-wrap">
             <table className="table">

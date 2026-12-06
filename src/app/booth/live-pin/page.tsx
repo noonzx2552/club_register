@@ -2,9 +2,11 @@
 
 import { Button, LinkButton } from "@cloudflare/kumo/components/button";
 import { useCallback, useEffect, useRef, useState } from "react";
+import QRCode from "qrcode";
 import {
   ArrowsOutSimple,
   ArrowClockwise,
+  DownloadSimple,
   ShieldCheck,
 } from "@phosphor-icons/react";
 import LogoutButton from "@/src/components/LogoutButton";
@@ -19,6 +21,10 @@ type WakeLockNavigator = Navigator & {
 };
 
 export default function LivePin() {
+  const [boothName, setBoothName] = useState("");
+  const [boothSlug, setBoothSlug] = useState("");
+  const [qrPng, setQrPng] = useState("");
+  const [qrSvg, setQrSvg] = useState("");
   const [pin, setPin] = useState("------");
   const [seconds, setSeconds] = useState(0);
   const [error, setError] = useState("");
@@ -33,12 +39,37 @@ export default function LivePin() {
       if (!response.ok) throw new Error("เซสชันหมดอายุ กรุณาเข้าสู่ระบบเจ้าของซุ้มใหม่");
       const result = await response.json();
       setPin(result.pin);
+      setBoothName(result.boothName || "");
+      setBoothSlug(result.boothSlug || "");
       setSeconds(result.ttl);
       setError("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "โหลด PIN ไม่สำเร็จ");
     }
   }, []);
+
+  useEffect(() => {
+    if (!boothSlug) return;
+    let cancelled = false;
+    const registrationUrl = `${window.location.origin}/r/${encodeURIComponent(boothSlug)}`;
+
+    Promise.all([
+      QRCode.toDataURL(registrationUrl, { width: 280, margin: 2 }),
+      QRCode.toString(registrationUrl, { type: "svg", width: 280, margin: 2 }),
+    ])
+      .then(([png, svg]) => {
+        if (cancelled) return;
+        setQrPng(png);
+        setQrSvg(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
+      })
+      .catch(() => {
+        if (!cancelled) setError("สร้าง QR Code ไม่สำเร็จ กรุณาลองโหลดหน้าใหม่");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [boothSlug]);
 
   useEffect(() => {
     void loadPin();
@@ -117,6 +148,7 @@ export default function LivePin() {
             <ShieldCheck aria-hidden="true" size={16} /> CLUB FAIR · LIVE
             CHECK-IN
           </span>
+          {boothName ? <p className="live-booth-name">{boothName}</p> : null}
           <h1 className="live-title">PIN สำหรับลงทะเบียน</h1>
           <p className="live-copy">กรอกรหัสนี้บนโทรศัพท์ของผู้เข้าร่วมงาน</p>
           <div aria-live="polite" className="live-pin">
@@ -174,6 +206,46 @@ export default function LivePin() {
               {wakeLockEnabled ? "ปิดโหมดหน้าจอติด" : "ป้องกันหน้าจอดับ"}
             </Button>
           </div>
+          <section aria-labelledby="live-qr-title" className="live-qr-card">
+            <div>
+              <h2 id="live-qr-title">QR Code ประจำซุ้ม</h2>
+              <p>ใช้ QR นี้ได้ตลอด แม้ PIN จะเปลี่ยนทุก 1 นาที</p>
+            </div>
+            {qrPng ? (
+              <img
+                alt={`QR Code สำหรับลงทะเบียนที่${boothName}`}
+                height={220}
+                src={qrPng}
+                width={220}
+              />
+            ) : (
+              <div
+                aria-label="กำลังสร้าง QR Code"
+                className="live-qr-loading"
+                role="status"
+              />
+            )}
+            {qrPng && qrSvg ? (
+              <div className="hero-actions centered">
+                <LinkButton
+                  download={`${boothSlug}-qr.png`}
+                  href={qrPng}
+                  size="base"
+                  variant="primary"
+                >
+                  <DownloadSimple aria-hidden="true" size={16} /> ดาวน์โหลด PNG
+                </LinkButton>
+                <LinkButton
+                  download={`${boothSlug}-qr.svg`}
+                  href={qrSvg}
+                  size="base"
+                  variant="outline"
+                >
+                  <DownloadSimple aria-hidden="true" size={16} /> ดาวน์โหลด SVG
+                </LinkButton>
+              </div>
+            ) : null}
+          </section>
         </section>
       </main>
     </>

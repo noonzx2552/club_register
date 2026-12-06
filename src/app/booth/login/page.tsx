@@ -82,7 +82,7 @@ export default function BoothLogin() {
               </div>
             ) : null}
             <Button
-              className="full"
+              className="login-submit"
               disabled={busy}
               loading={busy}
               size="lg"

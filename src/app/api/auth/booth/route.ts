@@ -40,9 +40,11 @@ export async function POST(req: Request) {
     ownerUsername: username,
     isActive: true,
   })
-    .select("ownerUsername ownerPasswordHash")
+    .select("name slug ownerUsername ownerPasswordHash")
     .lean()) as {
     _id: { toString(): string };
+    name: string;
+    slug: string;
     ownerUsername: string;
     ownerPasswordHash?: string;
   } | null;
@@ -62,6 +64,8 @@ export async function POST(req: Request) {
     role: "BOOTH_OWNER",
     id: booth._id.toString(),
     username: booth.ownerUsername,
+    boothName: booth.name,
+    boothSlug: booth.slug,
   });
   void recordAudit(
     { role: "BOOTH_OWNER", username },

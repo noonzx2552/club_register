@@ -15,6 +15,8 @@ export type Session = {
   role: "SUPER_ADMIN" | "BOOTH_OWNER" | "STUDENT";
   id?: string;
   username: string;
+  boothName?: string;
+  boothSlug?: string;
   studentId?: string;
   fullName?: string;
   classroom?: string;
