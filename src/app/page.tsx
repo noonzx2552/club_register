@@ -140,14 +140,6 @@ export default async function Home() {
           </ol>
           <p className="landing-step-note">ไม่ต้องติดตั้งแอป ใช้มือถือเครื่องเดียวพอ</p>
         </section>
-
-        <section aria-labelledby="photo-title" className="event-photo">
-          <div className="event-photo-copy">
-            <p className="landing-kicker">บรรยากาศในงาน</p>
-            <h2 id="photo-title">ภาพจากตลาดนัดชุมนุม</h2>
-          </div>
-          <p className="event-photo-empty">ยังไม่มีภาพจากงาน</p>
-        </section>
       </main>
     </>
   );

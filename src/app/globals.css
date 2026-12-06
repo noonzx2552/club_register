@@ -1689,8 +1689,9 @@ body:has(.landing-page) {
 }
 
 .landing-secondary-action {
-  border-color: var(--color-kumo-hairline);
-  color: var(--text-color-kumo-default);
+  border: 1px solid var(--color-kumo-brand);
+  color: var(--color-kumo-brand);
+  background: var(--color-kumo-base);
 }
 
 .landing-primary-action:hover,
@@ -1719,7 +1720,9 @@ body:has(.landing-page) {
 }
 
 .landing-owner-link {
-  border-color: var(--color-kumo-hairline);
+  border: 1px solid var(--color-kumo-brand);
+  color: var(--color-kumo-brand);
+  background: var(--color-kumo-base);
 }
 
 .event-info {
@@ -1758,8 +1761,7 @@ body:has(.landing-page) {
   padding: 72px 0 64px;
 }
 
-.landing-section-heading h2,
-.event-photo h2 {
+.landing-section-heading h2 {
   margin: 0;
   color: var(--text-color-kumo-default);
   font-family: var(--font-display);
@@ -1800,27 +1802,6 @@ body:has(.landing-page) {
 
 .landing-step-note {
   margin: 18px 0 0;
-  color: var(--text-color-kumo-subtle);
-  font-size: 16px;
-}
-
-.event-photo {
-  display: flex;
-  min-height: 180px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 28px 32px;
-  border-radius: 8px;
-  background: var(--color-kumo-canvas);
-}
-
-.event-photo-copy .landing-kicker {
-  margin-bottom: 4px;
-}
-
-.event-photo-empty {
-  margin: 0;
   color: var(--text-color-kumo-subtle);
   font-size: 16px;
 }
@@ -1913,14 +1894,5 @@ body:has(.landing-page) {
   .landing-step {
     min-height: 72px;
     padding: 14px 4px;
-  }
-
-  .event-photo {
-    min-height: 150px;
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
-    gap: 12px;
-    padding: 24px 20px;
   }
 }
