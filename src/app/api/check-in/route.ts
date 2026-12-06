@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@/src/lib/db";
 import { session } from "@/src/lib/auth";
 import { Booth, Registration, Student } from "@/src/models";
-import { validPin, rateLimit, lock } from "@/src/lib/redis";
+import { validPin, rateLimit } from "@/src/lib/redis";
 import { recordAudit } from "@/src/lib/audit";
 import { getRequestContext } from "@/src/lib/request-context";
 export async function POST(req: Request) {
@@ -29,7 +29,13 @@ export async function POST(req: Request) {
   const student = await Student.findOne({
     _id: currentSession.id,
     isActive: true,
-  });
+  })
+    .select("studentId fullName classroom")
+    .lean<{
+      studentId: string;
+      fullName: string;
+      classroom: string;
+    } | null>();
   if (!student)
     return NextResponse.json(
       { error: "ไม่พบบัญชีนักเรียนที่ใช้งานได้ กรุณาเข้าสู่ระบบใหม่" },
@@ -42,7 +48,9 @@ export async function POST(req: Request) {
       { status: 429 },
     );
 
-  const b = await Booth.findOne({ slug, isActive: true });
+  const b = await Booth.findOne({ slug, isActive: true })
+    .select("_id name")
+    .lean<{ _id: unknown; name: string } | null>();
   if (!b)
     return NextResponse.json(
       { error: "ไม่พบซุ้มนี้หรือซุ้มปิดรับลงทะเบียน" },
@@ -52,11 +60,6 @@ export async function POST(req: Request) {
     return NextResponse.json(
       { error: "PIN ไม่ถูกต้องหรือหมดอายุแล้ว" },
       { status: 400 },
-    );
-  if (!(await lock(String(b._id) + ":" + student.studentId)))
-    return NextResponse.json(
-      { error: "กำลังประมวลผล กรุณาลองอีกครั้ง" },
-      { status: 409 },
     );
   try {
     await Registration.create({
@@ -72,7 +75,7 @@ export async function POST(req: Request) {
         targetType: "booth",
         targetId: String(b._id),
         targetLabel: b.name,
-        summary: "มีการเช็กอินใหม่",
+        summary: "มีการลงทะเบียนใหม่",
       },
       getRequestContext(req),
     );

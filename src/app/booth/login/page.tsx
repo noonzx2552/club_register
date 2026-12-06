@@ -45,7 +45,7 @@ export default function BoothLogin() {
       <main className="page-content narrow page-main" id="main-content">
         <div className="page-heading">
           <span className="eyebrow">เจ้าของซุ้ม</span>
-          <h1>เปิดซุ้มรับเช็กอิน</h1>
+          <h1>เปิดซุ้มรับลงทะเบียน</h1>
           <p>เข้าสู่ระบบเพื่อเปิด PIN และดูรายชื่อผู้มาเยือนแบบเรียลไทม์</p>
         </div>
         <section className="card">

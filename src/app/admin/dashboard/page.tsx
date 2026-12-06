@@ -111,7 +111,7 @@ export default function AdminDashboard() {
                 <DownloadSimple aria-hidden="true" size={16} /> Export CSV
               </LinkButton>
             }
-            description="เรียงตามจำนวนผู้เช็กอินสูงสุด"
+            description="เรียงตามจำนวนผู้ลงทะเบียนสูงสุด"
             title="ซุ้มยอดนิยม"
           />
           {summary?.popularBooths.length ? (

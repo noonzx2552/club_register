@@ -37,7 +37,7 @@ export async function GET() {
   return NextResponse.json(
     registrations.map((registration) => ({
       id: registration._id.toString(),
-      boothName: registration.boothId?.name || "ซุ้มที่เช็กอิน",
+      boothName: registration.boothId?.name || "ซุ้มที่ลงทะเบียน",
       checkedInAt: registration.checkedInAt.toISOString(),
     })),
   );

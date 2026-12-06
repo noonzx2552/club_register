@@ -19,10 +19,19 @@ const cache =
 export async function connectDB() {
   if (cache.conn) return cache.conn;
   if (!cache.promise) {
-    cache.promise = mongoose.connect(getMongoUri()).catch((error: unknown) => {
-      cache.promise = null;
-      throw error;
-    });
+    cache.promise = mongoose
+      .connect(getMongoUri(), {
+        // Each application instance keeps a bounded pool. Tune MONGODB_MAX_POOL_SIZE
+        // with the MongoDB tier and number of app instances in production.
+        maxPoolSize: Number(process.env.MONGODB_MAX_POOL_SIZE) || 50,
+        minPoolSize: Number(process.env.MONGODB_MIN_POOL_SIZE) || 5,
+        maxConnecting: Number(process.env.MONGODB_MAX_CONNECTING) || 5,
+        serverSelectionTimeoutMS: 5000,
+      })
+      .catch((error: unknown) => {
+        cache.promise = null;
+        throw error;
+      });
   }
   cache.conn = await cache.promise;
   return cache.conn;

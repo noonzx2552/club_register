@@ -34,7 +34,7 @@ export default async function ClubsPage() {
         <div className="page-heading">
           <span className="eyebrow">รายชื่อชุมนุม</span>
           <h1>ชุมนุมที่เปิดรับเข้าร่วม</h1>
-          <p>เลือกชุมนุมที่สนใจเพื่อดูรายละเอียดและเริ่มเช็กอิน</p>
+          <p>เลือกชุมนุมที่สนใจเพื่อดูรายละเอียดและเริ่มลงทะเบียน</p>
         </div>
         {clubs.length ? (
           <section aria-label="รายชื่อชุมนุม" className="grid three clubs-grid">

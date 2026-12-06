@@ -8,7 +8,7 @@ const guideSteps = [
   },
   {
     title: "สแกน QR หน้าซุ้ม",
-    description: "เมื่อเจอชุมนุมที่สนใจ ให้เปิดกล้องจากหน้าเช็กอินแล้วสแกน QR ที่หน้าซุ้ม",
+    description: "เมื่อเจอชุมนุมที่สนใจ ให้เปิดกล้องจากหน้าลงทะเบียนแล้วสแกน QR ที่หน้าซุ้ม",
   },
   {
     title: "ใส่ PIN 6 หลัก",
@@ -30,7 +30,7 @@ export default function GuidePage() {
       <main className="page-content narrow page-main" id="main-content">
         <div className="page-heading">
           <span className="eyebrow">วิธีใช้งาน</span>
-          <h1>เช็กอินชุมนุมทำอย่างไร</h1>
+          <h1>ลงทะเบียนชุมนุมทำอย่างไร</h1>
           <p>ทำตาม 3 ขั้นตอนนี้ ใช้เวลาไม่นานและไม่ต้องติดตั้งแอป</p>
         </div>
         <section aria-label="ขั้นตอนการใช้งาน" className="stack guide-steps">

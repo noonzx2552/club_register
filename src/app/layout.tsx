@@ -19,7 +19,7 @@ const dmMono = DM_Mono({
 export const metadata: Metadata = {
   title: "ตลาดนัดชุมนุม | โรงเรียนระยองวิทยาคม",
   description:
-    "ระบบเช็กอินและลงทะเบียนชุมนุมของโรงเรียนระยองวิทยาคม ใช้ QR Code และ PIN ได้จากมือถือ",
+    "ระบบลงทะเบียนชุมนุมของโรงเรียนระยองวิทยาคม ใช้ QR Code และ PIN ได้จากมือถือ",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

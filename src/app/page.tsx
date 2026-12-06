@@ -12,6 +12,14 @@ import { Booth } from "@/src/models";
 
 export const dynamic = "force-dynamic";
 
+const MIN_CLUBS_TO_SHOW = 5;
+const eventDate = new Date("2027-01-29T00:00:00+07:00");
+const formattedEventDate = new Intl.DateTimeFormat("th-TH", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+}).format(eventDate);
+
 const steps = [
   { label: "เข้าสู่ระบบด้วยบัญชีนักเรียน" },
   { label: "สแกน QR หน้าซุ้มที่สนใจ" },
@@ -28,7 +36,7 @@ export default async function Home() {
         <div className="landing-desktop-nav">
           <LinkButton
             className="landing-nav-link"
-            href="/guide"
+            href="#landing-steps"
             size="sm"
             variant="ghost"
           >
@@ -56,15 +64,12 @@ export default async function Home() {
       <main className="landing-page" id="main-content">
         <section aria-labelledby="landing-title" className="landing-hero">
           <div className="landing-hero-copy">
-            <p className="landing-kicker">โรงเรียนระยองวิทยาคม</p>
             <h1 className="landing-title" id="landing-title">
-              เดินตลาดนัด
+              ลงทะเบียนเข้าร่วม
               <br />
-              แล้วเช็กอินที่ชุมนุมที่ชอบ
+              กิจกรรมตลาดนัดชุมนุม
             </h1>
-            <p className="landing-description">
-              ล็อกอินครั้งเดียว สแกน QR หน้าซุ้ม ใส่ PIN จากจอ ก็จบ
-            </p>
+            <p className="landing-description">ใช้มือถือเครื่องเดียว ไม่ต้องติดตั้งแอป</p>
             <div className="landing-actions">
               <LinkButton
                 className="landing-primary-action"
@@ -86,7 +91,10 @@ export default async function Home() {
           </div>
         </section>
 
-        <section aria-labelledby="event-info-title" className="event-info">
+        <section
+          aria-labelledby="event-info-title"
+          className={`event-info${clubCount < MIN_CLUBS_TO_SHOW ? " event-info--three-items" : ""}`}
+        >
           <h2 className="sr-only" id="event-info-title">
             ข้อมูลการจัดงาน
           </h2>
@@ -94,39 +102,41 @@ export default async function Home() {
             <CalendarBlank aria-hidden="true" size={20} weight="regular" />
             <span>
               <strong>วันที่</strong>
-              <small>ยังไม่มีข้อมูล</small>
+              <small>{formattedEventDate}</small>
             </span>
           </div>
           <div className="event-info-item">
             <Clock aria-hidden="true" size={20} weight="regular" />
             <span>
               <strong>เวลา</strong>
-              <small>ยังไม่มีข้อมูล</small>
+              <small>08.00 - 16.00 น.</small>
             </span>
           </div>
           <div className="event-info-item">
             <MapPin aria-hidden="true" size={20} weight="regular" />
             <span>
               <strong>สถานที่</strong>
-              <small>ยังไม่มีข้อมูล</small>
+              <small>โรงเรียนระยองวิทยาคม</small>
             </span>
           </div>
-          <div className="event-info-item">
-            <UsersThree aria-hidden="true" size={20} weight="regular" />
-            <span>
-              <strong>จำนวนชุมนุม</strong>
-              <small>{clubCount} ชุมนุม</small>
-            </span>
-          </div>
+          {clubCount >= MIN_CLUBS_TO_SHOW && (
+            <div className="event-info-item">
+              <UsersThree aria-hidden="true" size={20} weight="regular" />
+              <span>
+                <strong>จำนวนชุมนุม</strong>
+                <small>{clubCount} ชุมนุม</small>
+              </span>
+            </div>
+          )}
         </section>
 
         <section
           aria-labelledby="steps-title"
           className="landing-steps-section"
+          id="landing-steps"
         >
           <div className="landing-section-heading">
-            <p className="landing-kicker">เริ่มต้นได้จากมือถือ</p>
-            <h2 id="steps-title">เช็กอินง่าย ๆ ใน 3 ขั้นตอน</h2>
+            <h2 id="steps-title">ลงทะเบียนใน 3 ขั้นตอน</h2>
           </div>
           <ol className="landing-steps">
             {steps.map(({ label }, index) => (
@@ -138,7 +148,6 @@ export default async function Home() {
               </li>
             ))}
           </ol>
-          <p className="landing-step-note">ไม่ต้องติดตั้งแอป ใช้มือถือเครื่องเดียวพอ</p>
         </section>
       </main>
     </>

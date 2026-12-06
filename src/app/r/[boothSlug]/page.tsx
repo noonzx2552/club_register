@@ -80,7 +80,7 @@ export default async function BoothPage({ params }: BoothPageProps) {
             size="lg"
             variant="primary"
           >
-            {studentSession ? "กรอก PIN เพื่อเช็กอิน" : "เข้าสู่ระบบเพื่อเช็กอิน"}
+            {studentSession ? "กรอก PIN เพื่อลงทะเบียน" : "เข้าสู่ระบบเพื่อลงทะเบียน"}
           </LinkButton>
         </section>
       </main>

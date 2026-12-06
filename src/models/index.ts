@@ -61,7 +61,7 @@ const auditLogSchema = new Schema(
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
-auditLogSchema.index({ createdAt: -1 });
+auditLogSchema.index({ createdAt: -1, _id: -1 });
 export const Booth =
   mongoose.models.Booth || mongoose.model("Booth", boothSchema);
 export const Admin =

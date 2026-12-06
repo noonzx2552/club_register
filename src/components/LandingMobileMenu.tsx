@@ -21,7 +21,9 @@ export default function LandingMobileMenu() {
           }
         />
         <DropdownMenu.Content align="end">
-          <DropdownMenu.LinkItem href="/guide">วิธีใช้งาน</DropdownMenu.LinkItem>
+          <DropdownMenu.LinkItem href="#landing-steps">
+            วิธีใช้งาน
+          </DropdownMenu.LinkItem>
           <DropdownMenu.LinkItem href="/clubs">รายชื่อชุมนุม</DropdownMenu.LinkItem>
           <DropdownMenu.LinkItem href="/booth/login">
             เจ้าของชุมนุม

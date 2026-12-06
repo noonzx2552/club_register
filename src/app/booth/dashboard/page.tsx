@@ -57,7 +57,9 @@ export default function BoothDashboard() {
 
   function exportCsv() {
     const content = [
-      ["รหัสนักเรียน", "ชื่อ-นามสกุล", "ห้อง/ชั้นปี", "เวลาเช็กอิน"].map(csvCell).join(","),
+      ["รหัสนักเรียน", "ชื่อ-นามสกุล", "ห้อง/ชั้นปี", "เวลาลงทะเบียน"]
+        .map(csvCell)
+        .join(","),
       ...filteredRows.map((row) =>
         [
           row.studentId,
@@ -92,7 +94,7 @@ export default function BoothDashboard() {
           <div>
             <span className="eyebrow">ภาพรวมเจ้าของชุมนุม</span>
             <h1>ผู้เข้าร่วมกิจกรรม</h1>
-            <p>รายการเช็กอินของซุ้มนี้ อัปเดตอัตโนมัติทุก 15 วินาที</p>
+            <p>รายการลงทะเบียนของซุ้มนี้ อัปเดตอัตโนมัติทุก 15 วินาที</p>
           </div>
           <Button
             icon={DownloadSimple}
@@ -147,7 +149,7 @@ export default function BoothDashboard() {
                     <th>รหัสนักเรียน</th>
                     <th>ชื่อ-นามสกุล</th>
                     <th>ห้อง/ชั้นปี</th>
-                    <th>เวลาเช็กอิน</th>
+                    <th>เวลาลงทะเบียน</th>
                   </tr>
                 </thead>
                 <tbody>

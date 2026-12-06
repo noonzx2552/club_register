@@ -41,7 +41,7 @@ const actionLabels: Record<string, string> = {
   "booth.pin.rotated": "สุ่ม PIN ใหม่",
   "student.created": "สร้างบัญชีนักเรียน",
   "student.login.succeeded": "นักเรียนเข้าสู่ระบบ",
-  "checkin.created": "เช็กอิน",
+  "checkin.created": "ลงทะเบียน",
   "registrations.exported": "ส่งออก CSV",
 };
 

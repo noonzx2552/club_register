@@ -61,7 +61,7 @@ export default function CheckIn() {
     try {
       const response = await fetch("/api/student/check-ins");
       if (!response.ok) {
-        throw new Error("ไม่สามารถโหลดประวัติการเช็กอินได้");
+        throw new Error("ไม่สามารถโหลดประวัติการลงทะเบียนได้");
       }
       setCheckIns(await response.json());
     } catch (cause) {
@@ -206,8 +206,8 @@ export default function CheckIn() {
       </PageHeader>
       <main className="page-content narrow page-main" id="main-content">
         <div className="page-heading">
-          <span className="eyebrow">เช็กอินเข้าร่วมชุมนุม</span>
-          <h1>เช็กอินเข้าร่วมชุมนุม</h1>
+          <span className="eyebrow">ลงทะเบียนเข้าร่วมชุมนุม</span>
+          <h1>ลงทะเบียนเข้าร่วมชุมนุม</h1>
           <p>เข้าสู่ระบบแล้วสแกน QR ของซุ้ม จากนั้นกรอก PIN 6 หลัก</p>
         </div>
         <section className="card">
@@ -217,7 +217,9 @@ export default function CheckIn() {
               กำลังตรวจสอบบัญชี...
             </div>
           ) : !student ? (
-            <EmptyState>{message || "กรุณาเข้าสู่ระบบนักเรียนก่อนเช็กอิน"}</EmptyState>
+            <EmptyState>
+              {message || "กรุณาเข้าสู่ระบบนักเรียนก่อนลงทะเบียน"}
+            </EmptyState>
           ) : complete ? (
             <div className="success-panel">
               <span className="success-mark">
@@ -228,7 +230,7 @@ export default function CheckIn() {
                 ขอบคุณที่มาร่วมงาน!
               </h2>
               <p className="muted" style={{ margin: 0 }}>
-                บันทึกการเช็กอินของคุณเรียบร้อยแล้ว
+                บันทึกการลงทะเบียนของคุณเรียบร้อยแล้ว
               </p>
             </div>
           ) : (
@@ -358,7 +360,7 @@ export default function CheckIn() {
                     type="submit"
                     variant="primary"
                   >
-                    {busy ? "กำลังตรวจสอบ..." : "ยืนยันการเช็กอิน"}
+                    {busy ? "กำลังตรวจสอบ..." : "ยืนยันการลงทะเบียน"}
                   </Button>
                 </form>
               )}
@@ -371,9 +373,9 @@ export default function CheckIn() {
             className="card student-history-card"
           >
             <SectionHeader
-              description="ซุ้มที่คุณลงทะเบียนแล้ว พร้อมวันและเวลาที่เช็กอิน"
+              description="ซุ้มที่คุณลงทะเบียนแล้ว พร้อมวันและเวลาที่ลงทะเบียน"
               icon={<ClockCounterClockwise aria-hidden="true" size={18} />}
-              title={<span id="student-checkin-history">ประวัติการเช็กอิน</span>}
+              title={<span id="student-checkin-history">ประวัติการลงทะเบียน</span>}
             />
             {historyError ? (
               <div className="status" role="alert">
@@ -410,7 +412,7 @@ export default function CheckIn() {
               </div>
             ) : (
               <EmptyState>
-                {historyLoading ? "กำลังโหลดประวัติ..." : "ยังไม่มีประวัติการเช็กอิน"}
+                {historyLoading ? "กำลังโหลดประวัติ..." : "ยังไม่มีประวัติการลงทะเบียน"}
               </EmptyState>
             )}
           </section>

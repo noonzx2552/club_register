@@ -19,21 +19,29 @@ function getRedis() {
 const key = (a: string, b: string) => "booth:pin:" + a + ":" + b;
 export async function getPin(id: string) {
   const client = getRedis();
-  let pin = await client.get(key("current", id));
+  const currentKey = key("current", id);
+  let pin = await client.get(currentKey);
   if (!pin) {
-    const old = await client.get(key("current", id));
-    pin = String(Math.floor(100000 + Math.random() * 900000));
-    if (old) await client.set(key("prev", id), old, "EX", 10);
-    await client.set(key("current", id), pin, "EX", 60);
+    const candidate = String(Math.floor(100000 + Math.random() * 900000));
+    // SET NX makes concurrent first reads converge on one valid PIN.
+    await client.set(currentKey, candidate, "EX", 60, "NX");
+    pin = await client.get(currentKey);
   }
-  return { pin, ttl: await client.ttl(key("current", id)) };
+  return { pin: pin!, ttl: await client.ttl(currentKey) };
 }
 export async function rotatePin(id: string) {
   const client = getRedis();
-  const old = await client.get(key("current", id));
-  if (old) await client.set(key("prev", id), old, "EX", 10);
-  await client.del(key("current", id));
-  return getPin(id);
+  const currentKey = key("current", id);
+  const prevKey = key("prev", id);
+  const next = String(Math.floor(100000 + Math.random() * 900000));
+  const script = `
+    local old = redis.call('GET', KEYS[1])
+    if old then redis.call('SET', KEYS[2], old, 'EX', 10) end
+    redis.call('SET', KEYS[1], ARGV[1], 'EX', 60)
+    return ARGV[1]
+  `;
+  await client.eval(script, 2, currentKey, prevKey, next);
+  return { pin: next, ttl: 60 };
 }
 export async function validPin(id: string, pin: string) {
   const p = await getPin(id);
@@ -41,10 +49,11 @@ export async function validPin(id: string, pin: string) {
 }
 export async function rateLimit(k: string) {
   const client = getRedis();
-  const n = await client.incr("rate:" + k);
-  if (n === 1) await client.expire("rate:" + k, 60);
+  const script = `
+    local n = redis.call('INCR', KEYS[1])
+    if n == 1 then redis.call('EXPIRE', KEYS[1], 60) end
+    return n
+  `;
+  const n = Number(await client.eval(script, 1, "rate:" + k));
   return n <= 5;
-}
-export async function lock(k: string) {
-  return (await getRedis().set("lock:" + k, "1", "PX", 3000, "NX")) === "OK";
 }

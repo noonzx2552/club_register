@@ -96,7 +96,7 @@ export default function StudentManagement() {
         <div className="page-heading">
           <span className="eyebrow">บัญชีนักเรียน</span>
           <h1>บัญชีนักเรียน</h1>
-          <p>สร้างบัญชีให้นักเรียนใช้เข้าสู่ระบบก่อนเช็กอินที่ซุ้ม</p>
+          <p>สร้างบัญชีให้นักเรียนใช้เข้าสู่ระบบก่อนลงทะเบียนที่ซุ้ม</p>
         </div>
         {error ? (
           <div className="status page-status" role="alert">
